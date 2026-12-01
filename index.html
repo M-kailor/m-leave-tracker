@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบบันทึกและติดตามวันลาส่วนตัว | Personal Leave Tracker</title>
+  <title>วันลาเสือโหยเอง | M Leave Mornitor </title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -44,7 +44,7 @@
 
   <!-- [COMMENT: ฝังลิงก์ Web App URL (/exec) ตรงนี้ได้หากต้องการ] -->
   <script>
-    const DEFAULT_GAS_URL = "";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxd6px1dnrYEFkvjfWJAmnkVb4kwwyueZLjkQwGQXL1VvNcNR_wpr9oDN7ZnzxtMmSg7g/exec";
   </script>
 
   <!-- Navbar -->
@@ -55,8 +55,8 @@
           <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
         </div>
         <div>
-          <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">LeaveTracker</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">ระบบบันทึกและติดตามวันลาส่วนตัว</p>
+          <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">วันลาเสือโหย</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">ระบบบันทึกวันลาส่วนตัวเสือโหย</p>
         </div>
       </div>
 
@@ -94,10 +94,10 @@
             <span id="cycleBadge">รอบปี: 1 พ.ย. 2026 – 31 ต.ค. 2027</span>
           </div>
           <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">
-            สวัสดี, <span id="displayProfileName">ผู้ใช้งาน</span> 👋
+            สวัสดี, <span id="displayProfileName">Addmin เสือ</span> 👋
           </h2>
           <p class="text-indigo-100 text-sm max-w-xl">
-            ตรวจสอบโควตาวันลาคงเหลือ สถิติการลาประจำเดือน และประวัติการลาทั้งหมดได้แบบเรียลไทม์
+            ตรวจสอบวันลาคงเหลือ สถิติการลาประจำเดือน และประวัติการลาทั้งหมดได้แบบเรียลไทม์
             <span id="daysRemainingText" class="font-medium text-white underline decoration-indigo-300/60 ml-1"></span>
           </p>
         </div>
