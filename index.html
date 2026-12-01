@@ -128,14 +128,15 @@
       <div class="absolute right-32 -bottom-16 w-48 h-48 rounded-full bg-purple-400/20 blur-xl pointer-events-none"></div>
     </section>
 
-    <!-- [COMMENT: การ์ดสรุปวันลา 3 ประเภทหลัก] -->
+    <!-- [COMMENT: การ์ดสรุปวันลา 3 ประเภทหลัก — รูปแบบ: ประเภท / ใช้ไปแล้ว / คงเหลือ] -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
 
-      <!-- [COMMENT: การ์ด 1: ลาพักร้อน] -->
+      <!-- [COMMENT: การ์ด 1: พักร้อน — แก้ข้อความ/ขนาดตัวอักษรได้ที่นี่] -->
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between gap-2">
-          <span class="kpi-category-text inline-flex items-center gap-2 text-xl font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-xl">
-            <i data-lucide="palmtree" class="w-5 h-5 shrink-0"></i> ลาพักร้อน
+          <!-- [COMMENT: บรรทัดที่ 1: ชื่อประเภทการลา] -->
+          <span class="kpi-category-text inline-flex items-center gap-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3.5 py-1.5 rounded-xl">
+            <i data-lucide="palmtree" class="w-5 h-5 shrink-0"></i> พักร้อน
           </span>
           <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
             <svg class="w-14 h-14" viewBox="0 0 64 64">
@@ -146,22 +147,24 @@
           </div>
         </div>
         <div class="space-y-1.5">
-          <div class="flex flex-wrap items-baseline gap-1.5">
-            <span id="kpiAnnualRemain" class="kpi-remain-text text-3xl font-bold tracking-tight">0</span>
-            <span class="kpi-max-text text-3xl font-bold tracking-tight text-slate-600 dark:text-slate-300">/ <span id="kpiAnnualMax">0</span> วัน</span>
-          </div>
+          <!-- [COMMENT: บรรทัดที่ 2: ใช้ไปแล้ว (เพิ่มขนาดตัวอักษรได้ที่คลาส text-2xl)] -->
           <p class="kpi-used-text text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
             ใช้ไปแล้ว <span id="kpiAnnualUsed">0</span> วัน
             <span id="carryOverBadge" class="hidden text-lg font-semibold text-emerald-600 dark:text-emerald-400 ml-1">(+ยกยอด 0)</span>
           </p>
+          <!-- [COMMENT: บรรทัดที่ 3: คงเหลือ X /Y วัน (เพิ่มขนาดตัวอักษรได้ที่คลาส text-3xl)] -->
+          <p class="kpi-remain-text text-3xl font-bold tracking-tight text-emerald-700 dark:text-emerald-300">
+            คงเหลือ <span id="kpiAnnualRemain">0</span> /<span id="kpiAnnualMax">0</span> วัน
+          </p>
         </div>
       </div>
 
-      <!-- [COMMENT: การ์ด 2: ลากิจส่วนตัว] -->
+      <!-- [COMMENT: การ์ด 2: ลากิจ — แสดงใช้ไปแล้วและคงเหลือเป็น วัน ชม. นาที] -->
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between gap-2">
-          <span class="kpi-category-text inline-flex items-center gap-2 text-xl font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-3 py-1.5 rounded-xl">
-            <i data-lucide="briefcase" class="w-5 h-5 shrink-0"></i> ลากิจส่วนตัว
+          <!-- [COMMENT: บรรทัดที่ 1: ชื่อประเภทการลา] -->
+          <span class="kpi-category-text inline-flex items-center gap-2 text-2xl font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-3.5 py-1.5 rounded-xl">
+            <i data-lucide="briefcase" class="w-5 h-5 shrink-0"></i> ลากิจ
           </span>
           <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
             <svg class="w-14 h-14" viewBox="0 0 64 64">
@@ -172,20 +175,22 @@
           </div>
         </div>
         <div class="space-y-1.5">
-          <div class="flex flex-wrap items-baseline gap-1.5">
-            <span id="kpiBusinessRemain" class="kpi-remain-text text-3xl font-bold tracking-tight">0 นาที</span>
-            <span class="kpi-max-text text-2xl font-bold tracking-tight text-slate-500 dark:text-slate-400">/ <span id="kpiBusinessMax">0</span> วัน</span>
-          </div>
+          <!-- [COMMENT: บรรทัดที่ 2: ใช้ไปแล้วลากิจ] -->
           <p class="kpi-used-text text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
             ใช้ไปแล้ว <span id="kpiBusinessUsed">0 นาที</span>
+          </p>
+          <!-- [COMMENT: บรรทัดที่ 3: คงเหลือลากิจ + โควตาวัน] -->
+          <p class="kpi-remain-text text-2xl sm:text-3xl font-bold tracking-tight text-amber-700 dark:text-amber-300">
+            คงเหลือ <span id="kpiBusinessRemain">0 นาที</span> <span class="kpi-max-text text-xl font-bold text-slate-500 dark:text-slate-400">/<span id="kpiBusinessMax">0</span> วัน</span>
           </p>
         </div>
       </div>
 
-      <!-- [COMMENT: การ์ด 3: ลาป่วย] -->
+      <!-- [COMMENT: การ์ด 3: ลาป่วย — แก้ข้อความ/ขนาดตัวอักษรได้ที่นี่] -->
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between gap-2">
-          <span class="kpi-category-text inline-flex items-center gap-2 text-xl font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-3 py-1.5 rounded-xl">
+          <!-- [COMMENT: บรรทัดที่ 1: ชื่อประเภทการลา] -->
+          <span class="kpi-category-text inline-flex items-center gap-2 text-2xl font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-3.5 py-1.5 rounded-xl">
             <i data-lucide="heart-pulse" class="w-5 h-5 shrink-0"></i> ลาป่วย
           </span>
           <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
@@ -197,12 +202,13 @@
           </div>
         </div>
         <div class="space-y-1.5">
-          <div class="flex flex-wrap items-baseline gap-1.5">
-            <span id="kpiSickRemain" class="kpi-remain-text text-3xl font-bold tracking-tight">0</span>
-            <span class="kpi-max-text text-3xl font-bold tracking-tight text-slate-600 dark:text-slate-300">/ <span id="kpiSickMax">0</span> วัน</span>
-          </div>
+          <!-- [COMMENT: บรรทัดที่ 2: ใช้ไปแล้วลาป่วย] -->
           <p class="kpi-used-text text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
             ใช้ไปแล้ว <span id="kpiSickUsed">0</span> วัน
+          </p>
+          <!-- [COMMENT: บรรทัดที่ 3: คงเหลือลาป่วย] -->
+          <p class="kpi-remain-text text-3xl font-bold tracking-tight text-rose-700 dark:text-rose-300">
+            คงเหลือ <span id="kpiSickRemain">0</span> /<span id="kpiSickMax">0</span> วัน
           </p>
         </div>
       </div>
