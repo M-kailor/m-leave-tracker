@@ -61,6 +61,12 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- [COMMENT: ปุ่ม Share Link สำหรับคัดลอกลิงก์หน้าเว็บให้ผู้เข้าชม] -->
+        <button onclick="shareViewerLink()" id="btnShareLink" title="คัดลอกลิงก์ให้ผู้เข้าชม" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 transition shadow-sm">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span>แชร์ลิงก์</span>
+        </button>
+
         <button onclick="openCloudModal()" id="btnCloudStatus" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition shadow-sm">
           <span id="cloudDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="cloudLabel">เชื่อมต่อ Cloud</span>
@@ -89,6 +95,7 @@
     <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 p-6 sm:p-8 text-white shadow-xl shadow-indigo-500/20">
       <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="space-y-2">
+          <!-- [COMMENT: แถบแสดงรอบวันที่ (ตัดเวลาอินโดจีน/เวลามาตรฐานออก เหลือเฉพาะวันที่)] -->
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-medium">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
             <span id="cycleBadge">รอบปี: 1 พ.ย. 2026 – 31 ต.ค. 2027</span>
@@ -121,13 +128,12 @@
       <div class="absolute right-32 -bottom-16 w-48 h-48 rounded-full bg-purple-400/20 blur-xl pointer-events-none"></div>
     </section>
 
-    <!-- [COMMENT: การ์ดสรุปวันลา 3 ประเภทหลัก — ตัด "วันลาคงเหลือรวม" ออก และจัดหัวข้อให้อยู่ระดับเดียวกัน] -->
+    <!-- [COMMENT: การ์ดสรุปวันลา 3 ประเภทหลัก] -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
 
-      <!-- [COMMENT: การ์ด 1: ลาพักร้อน — แก้ข้อความ/ขนาดตัวอักษรได้ที่นี่] -->
+      <!-- [COMMENT: การ์ด 1: ลาพักร้อน] -->
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between gap-2">
-          <!-- [COMMENT: ข้อความประเภทการลา (ระดับเดียวกัน)] -->
           <span class="kpi-category-text inline-flex items-center gap-2 text-xl font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-xl">
             <i data-lucide="palmtree" class="w-5 h-5 shrink-0"></i> ลาพักร้อน
           </span>
@@ -140,12 +146,10 @@
           </div>
         </div>
         <div class="space-y-1.5">
-          <!-- [COMMENT: ตัวเลขคงเหลือ + โควตารวม (เพิ่มขนาดตัวอักษรได้ที่คลาส text-3xl)] -->
           <div class="flex flex-wrap items-baseline gap-1.5">
             <span id="kpiAnnualRemain" class="kpi-remain-text text-3xl font-bold tracking-tight">0</span>
             <span class="kpi-max-text text-3xl font-bold tracking-tight text-slate-600 dark:text-slate-300">/ <span id="kpiAnnualMax">0</span> วัน</span>
           </div>
-          <!-- [COMMENT: ข้อความยอดที่ใช้ไปแล้วของลาพักร้อน (แก้คำ/ขนาดตัวอักษรได้ที่นี่)] -->
           <p class="kpi-used-text text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
             ใช้ไปแล้ว <span id="kpiAnnualUsed">0</span> วัน
             <span id="carryOverBadge" class="hidden text-lg font-semibold text-emerald-600 dark:text-emerald-400 ml-1">(+ยกยอด 0)</span>
@@ -153,10 +157,9 @@
         </div>
       </div>
 
-      <!-- [COMMENT: การ์ด 2: ลากิจส่วนตัว — แสดงคงเหลือและที่ใช้ไปแล้วเป็น "วัน ชม. นาที"] -->
+      <!-- [COMMENT: การ์ด 2: ลากิจส่วนตัว] -->
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between gap-2">
-          <!-- [COMMENT: ข้อความประเภทการลา (ระดับเดียวกัน)] -->
           <span class="kpi-category-text inline-flex items-center gap-2 text-xl font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-3 py-1.5 rounded-xl">
             <i data-lucide="briefcase" class="w-5 h-5 shrink-0"></i> ลากิจส่วนตัว
           </span>
@@ -169,22 +172,19 @@
           </div>
         </div>
         <div class="space-y-1.5">
-          <!-- [COMMENT: คงเหลือลากิจ (แสดงเป็น วัน ชม. นาที) และโควตารวม] -->
           <div class="flex flex-wrap items-baseline gap-1.5">
             <span id="kpiBusinessRemain" class="kpi-remain-text text-3xl font-bold tracking-tight">0 นาที</span>
             <span class="kpi-max-text text-2xl font-bold tracking-tight text-slate-500 dark:text-slate-400">/ <span id="kpiBusinessMax">0</span> วัน</span>
           </div>
-          <!-- [COMMENT: ใช้ไปแล้วลากิจ (แสดงเป็น วัน ชม. นาที)] -->
           <p class="kpi-used-text text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
             ใช้ไปแล้ว <span id="kpiBusinessUsed">0 นาที</span>
           </p>
         </div>
       </div>
 
-      <!-- [COMMENT: การ์ด 3: ลาป่วย — แก้ข้อความ/ขนาดตัวอักษรได้ที่นี่] -->
+      <!-- [COMMENT: การ์ด 3: ลาป่วย] -->
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between gap-2">
-          <!-- [COMMENT: ข้อความประเภทการลา (ระดับเดียวกัน)] -->
           <span class="kpi-category-text inline-flex items-center gap-2 text-xl font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-3 py-1.5 rounded-xl">
             <i data-lucide="heart-pulse" class="w-5 h-5 shrink-0"></i> ลาป่วย
           </span>
@@ -197,12 +197,10 @@
           </div>
         </div>
         <div class="space-y-1.5">
-          <!-- [COMMENT: ตัวเลขคงเหลือ + โควตารวมของลาป่วย (เพิ่มขนาดตัวอักษรได้ที่คลาส text-3xl)] -->
           <div class="flex flex-wrap items-baseline gap-1.5">
             <span id="kpiSickRemain" class="kpi-remain-text text-3xl font-bold tracking-tight">0</span>
             <span class="kpi-max-text text-3xl font-bold tracking-tight text-slate-600 dark:text-slate-300">/ <span id="kpiSickMax">0</span> วัน</span>
           </div>
-          <!-- [COMMENT: ข้อความยอดที่ใช้ไปแล้วของลาป่วย (แก้คำ/ขนาดตัวอักษรได้ที่นี่)] -->
           <p class="kpi-used-text text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
             ใช้ไปแล้ว <span id="kpiSickUsed">0</span> วัน
           </p>
@@ -285,7 +283,7 @@
   </main>
 
   <footer class="py-6 text-center text-xs text-slate-400 dark:text-slate-500">
-    Personal Leave Tracker &bull; รองรับการซิงก์ข้อมูล Google Sheets แบบเรียลไทม์
+    วันลาเสือโหย &bull; รองรับการซิงก์ข้อมูล Google Sheets แบบเรียลไทม์
   </footer>
 
   <!-- MODAL 1: บันทึก / แก้ไขการลา -->
@@ -539,6 +537,41 @@
     </div>
   </div>
 
+  <!-- MODAL 5: แชร์ลิงก์สำหรับผู้เข้าชม (Share Link) -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+            <i data-lucide="share-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base">แชร์ลิงก์สำหรับผู้เข้าชม</h3>
+            <p class="text-xs text-slate-500">ผู้รับลิงก์จะดูข้อมูลได้อย่างเดียว (Read-Only)</p>
+          </div>
+        </div>
+        <button onclick="closeModal('shareModal')" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">ลิงก์หน้าเว็บสำหรับส่งต่อ</label>
+        <div class="flex items-center gap-2">
+          <input type="text" id="shareUrlInput" readonly class="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 select-all">
+          <button type="button" onclick="copyShareUrlFromModal()" class="shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-md transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>คัดลอก</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+        * ระบบล็อกสิทธิ์การแก้ไขไว้โดยอัตโนมัติ ผู้เข้าชมจะเห็นยอดวันลาคงเหลือและประวัติการลาทั้งหมด แต่ไม่สามารถแก้ไขหรือลบข้อมูลได้
+      </p>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
     <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium shadow-xl">
@@ -553,10 +586,11 @@
     const STORAGE_KEY_URL  = 'leave_tracker_gas_url_v2';
     const STORAGE_KEY_THEME = 'leave_tracker_theme';
     const WORK_MINUTES_PER_DAY = 480;
+    const PUBLIC_VIEWER_URL = 'https://m-kailor.github.io/m-leave-tracker/';
 
     let state = {
       settings: {
-        profileName: 'ผู้ใช้งาน',
+        profileName: 'Addmin เสือ',
         cycleStart: '2026-11-01',
         cycleEnd: '2027-10-31',
         annualQuota: 10,
@@ -607,7 +641,7 @@
       "    sSheet = ss.insertSheet('Settings');",
       "    sSheet.appendRow(['Key', 'Value']);",
       "    sSheet.getRange(2, 1, 8, 2).setValues([",
-      "      ['profileName', 'ผู้ใช้งาน'], ['cycleStart', '2026-11-01'], ['cycleEnd', '2027-10-31'],",
+      "      ['profileName', 'Addmin เสือ'], ['cycleStart', '2026-11-01'], ['cycleEnd', '2027-10-31'],",
       "      ['annualQuota', 10], ['carryOver', 0], ['businessQuota', 6], ['sickQuota', 30], ['adminPassword', '1234']",
       "    ]);",
       "  }",
@@ -701,6 +735,40 @@
 
     function getCloudUrl() {
       return safeGetStorage(STORAGE_KEY_URL) || DEFAULT_GAS_URL || '';
+    }
+
+    // [COMMENT: ฟังก์ชันแชร์ลิงก์สำหรับผู้เข้าชม]
+    function getViewerShareUrl() {
+      if (window.location.protocol.startsWith('http')) {
+        return window.location.origin + window.location.pathname;
+      }
+      return PUBLIC_VIEWER_URL;
+    }
+
+    function shareViewerLink() {
+      const shareUrl = getViewerShareUrl();
+      const inputEl = document.getElementById('shareUrlInput');
+      if (inputEl) inputEl.value = shareUrl;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          showToast('คัดลอกลิงก์สำหรับผู้เข้าชมแล้ว!');
+        }).catch(() => {});
+      }
+      openModal('shareModal');
+    }
+
+    function copyShareUrlFromModal() {
+      const inputEl = document.getElementById('shareUrlInput');
+      if (!inputEl) return;
+      inputEl.select();
+      inputEl.setSelectionRange(0, 99999);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(inputEl.value);
+      } else {
+        document.execCommand('copy');
+      }
+      showToast('คัดลอกลิงก์เรียบร้อย พร้อมส่งให้ผู้เข้าชม!');
     }
 
     function updateCloudIndicator(url) {
@@ -823,7 +891,7 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    // [COMMENT: แปลงจำนวน "วัน" เป็นข้อความ "วัน ชม. นาที" สำหรับลากิจ — แก้ไขคำเรียกหน่วยได้ที่นี่]
+    // [COMMENT: แปลงจำนวน "วัน" เป็นข้อความ "วัน ชม. นาที" สำหรับลากิจ]
     function formatDaysToDHM(daysVal) {
       const totalMins = Math.max(0, Math.round((Number(daysVal) || 0) * WORK_MINUTES_PER_DAY));
       if (totalMins === 0) return '0 นาที';
@@ -840,18 +908,42 @@
       return parts.join(' ');
     }
 
+    // [COMMENT: แปลงสตริงวันที่ (รองรับทั้ง YYYY-MM-DD และ ISO ที่มีเวลา/โซนเวลา) ให้เหลือเฉพาะวันที่]
+    function normalizeDateOnly(rawDate) {
+      if (!rawDate) return '';
+      const str = String(rawDate).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+      return str.split('T')[0].split(' ')[0];
+    }
+
     function renderAll() {
       const { settings, leaves } = state;
 
-      document.getElementById('displayProfileName').textContent = settings.profileName || 'ผู้ใช้งาน';
-      document.getElementById('cycleBadge').textContent = `รอบปี: ${formatThaiDate(settings.cycleStart)} – ${formatThaiDate(settings.cycleEnd)}`;
+      const cleanCycleStart = normalizeDateOnly(settings.cycleStart);
+      const cleanCycleEnd = normalizeDateOnly(settings.cycleEnd);
+
+      document.getElementById('displayProfileName').textContent = settings.profileName || 'Addmin เสือ';
+      document.getElementById('cycleBadge').textContent = `รอบปี: ${formatThaiDate(cleanCycleStart)} – ${formatThaiDate(cleanCycleEnd)}`;
 
       const today = new Date();
-      const endCycle = new Date(settings.cycleEnd);
+      today.setHours(0, 0, 0, 0);
+      const endParts = cleanCycleEnd.split('-');
+      const endCycle = endParts.length === 3
+        ? new Date(Number(endParts[0]), Number(endParts[1]) - 1, Number(endParts[2]))
+        : new Date(cleanCycleEnd);
       const diffDays = Math.ceil((endCycle - today) / (1000 * 60 * 60 * 24));
       document.getElementById('daysRemainingText').textContent = diffDays >= 0 ? `(เหลือเวลาในรอบปีอีก ${diffDays} วัน)` : '(สิ้นสุดรอบปีแล้ว)';
 
-      const cycleLeaves = leaves.filter(l => l.startDate >= settings.cycleStart && l.startDate <= settings.cycleEnd);
+      const cycleLeaves = leaves
+        .map(l => ({ ...l, startDate: normalizeDateOnly(l.startDate), endDate: normalizeDateOnly(l.endDate) }))
+        .filter(l => l.startDate >= cleanCycleStart && l.startDate <= cleanCycleEnd);
 
       const usedAnnual = sumDays(cycleLeaves, 'annual');
       const usedBusiness = sumDays(cycleLeaves, 'business');
@@ -1008,8 +1100,9 @@
       const sickData = Array(12).fill(0);
 
       cycleLeaves.forEach(item => {
-        const m = new Date(item.startDate).getMonth();
-        if (!isNaN(m)) {
+        const parts = normalizeDateOnly(item.startDate).split('-');
+        const m = parts.length === 3 ? Number(parts[1]) - 1 : -1;
+        if (m >= 0 && m < 12) {
           if (item.type === 'annual') annualData[m] += Number(item.days) || 0;
           if (item.type === 'business') businessData[m] += Number(item.days) || 0;
           if (item.type === 'sick') sickData[m] += Number(item.days) || 0;
@@ -1068,8 +1161,8 @@
           document.getElementById('durationType').value = item.durationType || 'full';
         }
 
-        document.getElementById('startDate').value = item.startDate;
-        document.getElementById('endDate').value = item.endDate;
+        document.getElementById('startDate').value = normalizeDateOnly(item.startDate);
+        document.getElementById('endDate').value = normalizeDateOnly(item.endDate);
         document.getElementById('excludeWeekends').checked = item.excludeWeekends !== false;
         document.getElementById('leaveNote').value = item.note || '';
       } else {
@@ -1211,8 +1304,8 @@
       if (!isAdmin) return showToast('กรุณาปลดล็อกโหมดผู้ดูแลระบบก่อน', true);
       const s = state.settings;
       document.getElementById('setProfileName').value = s.profileName || '';
-      document.getElementById('setCycleStart').value = s.cycleStart || '';
-      document.getElementById('setCycleEnd').value = s.cycleEnd || '';
+      document.getElementById('setCycleStart').value = normalizeDateOnly(s.cycleStart) || '';
+      document.getElementById('setCycleEnd').value = normalizeDateOnly(s.cycleEnd) || '';
       document.getElementById('setAnnualQuota').value = s.annualQuota ?? 10;
       document.getElementById('setCarryOver').value = s.carryOver ?? 0;
       document.getElementById('setBusinessQuota').value = s.businessQuota ?? 6;
@@ -1304,7 +1397,7 @@
 
     function exportCSV() {
       const headers = ['ID', 'ประเภท', 'วันที่เริ่ม', 'วันที่สิ้นสุด', 'จำนวนวัน', 'รูปแบบ', 'หมายเหตุ'];
-      const rows = state.leaves.map(l => [l.id, l.type, l.startDate, l.endDate, l.days, formatDurationLabel(l.durationType), `"${(l.note||'').replace(/"/g, '""')}"`]);
+      const rows = state.leaves.map(l => [l.id, l.type, normalizeDateOnly(l.startDate), normalizeDateOnly(l.endDate), l.days, formatDurationLabel(l.durationType), `"${(l.note||'').replace(/"/g, '""')}"`]);
       const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       downloadBlob(blob, `leave-history-${new Date().toISOString().slice(0, 10)}.csv`);
@@ -1359,10 +1452,12 @@
       return { label: 'ลาป่วย', icon: '🩺', bg: 'bg-rose-50 dark:bg-rose-950/60', text: 'text-rose-600 dark:text-rose-400' };
     }
 
+    // [COMMENT: แสดงผลวันที่ภาษาไทยเฉพาะ วัน เดือน ปี (ตัดส่วนเวลาและโซนเวลาออกทั้งหมด)]
     function formatThaiDate(isoStr) {
       if (!isoStr) return '-';
-      const parts = String(isoStr).split('-');
-      if (parts.length !== 3) return isoStr;
+      const cleanDate = normalizeDateOnly(isoStr);
+      const parts = cleanDate.split('-');
+      if (parts.length !== 3) return cleanDate;
       const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
       const y = Number(parts[0]);
       const m = thaiMonths[Number(parts[1]) - 1] || '';
