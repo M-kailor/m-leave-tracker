@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบบันทึกและติดตามวันลาส่วนตัว | Personal Leave Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Prompt', 'Inter', sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .glass-card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .progress-ring__circle {
+      transition: stroke-dashoffset 0.6s ease-in-out;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.5); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.8); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- ฝังลิงก์ Web App URL (/exec) ตรงนี้ได้หากต้องการ -->
+  <script>
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxd6px1dnrYEFkvjfWJAmnkVb4kwwyueZLjkQwGQXL1VvNcNR_wpr9oDN7ZnzxtMmSg7g/exec";
+  </script>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 glass-card border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+          <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">LeaveTracker</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">ระบบบันทึกและติดตามวันลาส่วนตัว</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button onclick="openCloudModal()" id="btnCloudStatus" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition shadow-sm">
+          <span id="cloudDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="cloudLabel">เชื่อมต่อ Cloud</span>
+        </button>
+
+        <button onclick="syncFromCloud(true)" id="btnRefresh" title="รีเฟรชข้อมูลล่าสุด" class="hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition text-slate-600 dark:text-slate-300">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+
+        <button onclick="toggleAdminAuth()" id="btnAdminToggle" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition border border-slate-200/80 dark:border-slate-700">
+          <i id="adminIcon" data-lucide="lock" class="w-3.5 h-3.5 text-rose-500"></i>
+          <span id="adminLabel">ผู้เข้าชม (ล็อก)</span>
+        </button>
+
+        <button onclick="toggleDarkMode()" title="สลับโหมดมืด/สว่าง" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition text-slate-600 dark:text-slate-300">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 p-6 sm:p-8 text-white shadow-xl shadow-indigo-500/20">
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-medium">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span id="cycleBadge">รอบปี: 1 พ.ย. 2026 – 31 ต.ค. 2027</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">
+            สวัสดี, <span id="displayProfileName">ผู้ใช้งาน</span> 👋
+          </h2>
+          <p class="text-indigo-100 text-sm max-w-xl">
+            ตรวจสอบโควตาวันลาคงเหลือ สถิติการลาประจำเดือน และประวัติการลาทั้งหมดได้แบบเรียลไทม์
+            <span id="daysRemainingText" class="font-medium text-white underline decoration-indigo-300/60 ml-1"></span>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="openQuotaModal()" class="admin-only hidden flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-sm font-medium transition border border-white/20">
+            <i data-lucide="settings-2" class="w-4 h-4"></i>
+            <span>ตั้งค่าโควตา</span>
+          </button>
+          <button onclick="openLeaveModal()" class="admin-only hidden flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 text-sm font-semibold shadow-lg transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>บันทึกการลา</span>
+          </button>
+          <button onclick="openBackupModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900/30 hover:bg-slate-900/40 backdrop-blur-md text-white text-sm font-medium transition border border-white/15">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>ส่งออกข้อมูล</span>
+          </button>
+        </div>
+      </div>
+      <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+      <div class="absolute right-32 -bottom-16 w-48 h-48 rounded-full bg-purple-400/20 blur-xl pointer-events-none"></div>
+    </section>
+
+    <!-- KPI Cards Grid -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex items-center justify-between">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-lg">
+            <i data-lucide="layers" class="w-3.5 h-3.5"></i> วันลาคงเหลือรวม
+          </span>
+          <div class="flex items-baseline gap-1.5 pt-1">
+            <span id="kpiTotalRemain" class="text-3xl font-bold tracking-tight">0</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">/ <span id="kpiTotalMax">0</span> วัน</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">ใช้ไปแล้ว <span id="kpiTotalUsed" class="font-semibold text-slate-700 dark:text-slate-200">0</span> วัน</p>
+        </div>
+        <div class="relative w-16 h-16 flex items-center justify-center">
+          <svg class="w-16 h-16" viewBox="0 0 64 64">
+            <circle class="text-slate-100 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" />
+            <circle id="ringTotal" class="text-indigo-600 progress-ring__circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="0" />
+          </svg>
+          <span id="pctTotal" class="absolute text-xs font-bold text-indigo-600 dark:text-indigo-400">100%</span>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex items-center justify-between">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg">
+            <i data-lucide="palmtree" class="w-3.5 h-3.5"></i> ลาพักร้อน
+          </span>
+          <div class="flex items-baseline gap-1.5 pt-1">
+            <span id="kpiAnnualRemain" class="text-3xl font-bold tracking-tight">0</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">/ <span id="kpiAnnualMax">0</span> วัน</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            ใช้ไป <span id="kpiAnnualUsed" class="font-semibold text-slate-700 dark:text-slate-200">0</span> วัน
+            <span id="carryOverBadge" class="hidden text-[11px] text-emerald-600 dark:text-emerald-400 ml-1">(+ยกยอด 0)</span>
+          </p>
+        </div>
+        <div class="relative w-16 h-16 flex items-center justify-center">
+          <svg class="w-16 h-16" viewBox="0 0 64 64">
+            <circle class="text-slate-100 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" />
+            <circle id="ringAnnual" class="text-emerald-500 progress-ring__circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="0" />
+          </svg>
+          <span id="pctAnnual" class="absolute text-xs font-bold text-emerald-600 dark:text-emerald-400">100%</span>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex items-center justify-between">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 rounded-lg">
+            <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> ลากิจส่วนตัว
+          </span>
+          <div class="flex items-baseline gap-1.5 pt-1">
+            <span id="kpiBusinessRemain" class="text-3xl font-bold tracking-tight">0</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">/ <span id="kpiBusinessMax">0</span> วัน</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">ใช้ไปแล้ว <span id="kpiBusinessUsed" class="font-semibold text-slate-700 dark:text-slate-200">0</span> วัน</p>
+        </div>
+        <div class="relative w-16 h-16 flex items-center justify-center">
+          <svg class="w-16 h-16" viewBox="0 0 64 64">
+            <circle class="text-slate-100 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" />
+            <circle id="ringBusiness" class="text-amber-500 progress-ring__circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="0" />
+          </svg>
+          <span id="pctBusiness" class="absolute text-xs font-bold text-amber-600 dark:text-amber-400">100%</span>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex items-center justify-between">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-2.5 py-1 rounded-lg">
+            <i data-lucide="heart-pulse" class="w-3.5 h-3.5"></i> ลาป่วย
+          </span>
+          <div class="flex items-baseline gap-1.5 pt-1">
+            <span id="kpiSickRemain" class="text-3xl font-bold tracking-tight">0</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">/ <span id="kpiSickMax">0</span> วัน</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">ใช้ไปแล้ว <span id="kpiSickUsed" class="font-semibold text-slate-700 dark:text-slate-200">0</span> วัน</p>
+        </div>
+        <div class="relative w-16 h-16 flex items-center justify-center">
+          <svg class="w-16 h-16" viewBox="0 0 64 64">
+            <circle class="text-slate-100 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" />
+            <circle id="ringSick" class="text-rose-500 progress-ring__circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="0" />
+          </svg>
+          <span id="pctSick" class="absolute text-xs font-bold text-rose-600 dark:text-rose-400">100%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid: Chart & Recent Timeline -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-bold text-base">สถิติการลารายเดือน</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">ภาพรวมจำนวนวันลาแยกตามประเภทในรอบปีปัจจุบัน</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>พักร้อน</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>ลากิจ</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>ลาป่วย</span>
+          </div>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="leaveChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-bold text-base">รายการลาล่าสุด</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">อัปเดตล่าสุด 5 รายการ</p>
+          </div>
+          <span class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="recentTimeline" class="space-y-3 flex-1 overflow-y-auto max-h-64 pr-1"></div>
+      </div>
+    </section>
+
+    <!-- Leave History Table -->
+    <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="p-6 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="font-bold text-base">ประวัติการลาทั้งหมด</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">ค้นหาและกรองรายการวันลาในรอบปี</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="searchInput" oninput="renderAll()" placeholder="ค้นหาหมายเหตุ..." class="pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44 sm:w-52">
+          </div>
+          <select id="typeFilter" onchange="renderAll()" class="px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">ทุกประเภทการลา</option>
+            <option value="annual">ลาพักร้อน</option>
+            <option value="business">ลากิจส่วนตัว</option>
+            <option value="sick">ลาป่วย</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/80 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider border-b border-slate-200/80 dark:border-slate-800">
+              <th class="py-3.5 px-6 font-semibold">ประเภท</th>
+              <th class="py-3.5 px-4 font-semibold">วันที่ลา</th>
+              <th class="py-3.5 px-4 font-semibold">รูปแบบ</th>
+              <th class="py-3.5 px-4 font-semibold text-right">จำนวน (วัน)</th>
+              <th class="py-3.5 px-4 font-semibold">หมายเหตุ / เหตุผล</th>
+              <th class="py-3.5 px-6 font-semibold text-right admin-only hidden">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="leaveTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+    Personal Leave Tracker &bull; รองรับการซิงก์ข้อมูล Google Sheets แบบเรียลไทม์
+  </footer>
+
+  <!-- MODAL 1: บันทึก / แก้ไขการลา -->
+  <div id="leaveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 id="leaveModalTitle" class="font-bold text-lg">บันทึกการลาใหม่</h3>
+        <button onclick="closeModal('leaveModal')" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="leaveForm" onsubmit="handleSaveLeave(event)" class="space-y-4">
+        <input type="hidden" id="editLeaveId">
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">ประเภทการลา</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="leaveType" value="annual" class="peer sr-only" checked>
+              <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-950/50 peer-checked:text-emerald-600 dark:peer-checked:text-emerald-400 text-xs font-medium transition">
+                🌴 พักร้อน
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="leaveType" value="business" class="peer sr-only">
+              <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 peer-checked:border-amber-500 peer-checked:bg-amber-50 dark:peer-checked:bg-amber-950/50 peer-checked:text-amber-600 dark:peer-checked:text-amber-400 text-xs font-medium transition">
+                💼 ลากิจ
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="leaveType" value="sick" class="peer sr-only">
+              <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 peer-checked:border-rose-500 peer-checked:bg-rose-50 dark:peer-checked:bg-rose-950/50 peer-checked:text-rose-600 dark:peer-checked:text-rose-400 text-xs font-medium transition">
+                🩺 ลาป่วย
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">ช่วงเวลาการลา</label>
+          <select id="durationType" onchange="onDurationChange()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="full">เต็มวัน (Full Day)</option>
+            <option value="half_morning">ครึ่งวันเช้า (0.5 วัน)</option>
+            <option value="half_afternoon">ครึ่งวันบ่าย (0.5 วัน)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">วันที่เริ่มต้น</label>
+            <input type="date" id="startDate" required onchange="calculateDaysPreview()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div id="endDateWrapper">
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">วันที่สิ้นสุด</label>
+            <input type="date" id="endDate" required onchange="calculateDaysPreview()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/80 p-3 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+          <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" id="excludeWeekends" checked onchange="calculateDaysPreview()" class="rounded text-indigo-600 focus:ring-indigo-500">
+            <span>ไม่นับรวมวันเสาร์-อาทิตย์</span>
+          </label>
+          <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+            รวม <span id="previewDaysCount">1</span> วัน
+          </span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">หมายเหตุ / เหตุผลการลา</label>
+          <input type="text" id="leaveNote" placeholder="เช่น พักผ่อนต่างจังหวัด, ทำธุระธนาคาร..." class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('leaveModal')" class="px-4 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 transition">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ตั้งค่าโควตา & รอบปี -->
+  <div id="quotaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg">ตั้งค่าโควตาและข้อมูลส่วนตัว</h3>
+        <button onclick="closeModal('quotaModal')" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleSaveSettings(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">ชื่อที่แสดงบน Dashboard</label>
+          <input type="text" id="setProfileName" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-medium text-slate-600 dark:text-slate-300">รอบปีการลา</label>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setCyclePreset('jan')" class="text-[11px] px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100">1 ม.ค. - 31 ธ.ค.</button>
+              <button type="button" onclick="setCyclePreset('nov')" class="text-[11px] px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100">1 พ.ย. - 31 ต.ค.</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <input type="date" id="setCycleStart" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            <input type="date" id="setCycleEnd" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">โควตาลาพักร้อน (วัน/ปี)</label>
+            <input type="number" step="0.5" min="0" id="setAnnualQuota" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-1">พักร้อนยกยอดมา (Carry Over)</label>
+            <input type="number" step="0.5" min="0" id="setCarryOver" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">โควตาลากิจส่วนตัว (วัน/ปี)</label>
+            <input type="number" step="0.5" min="0" id="setBusinessQuota" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">โควตาลาป่วย (วัน/ปี)</label>
+            <input type="number" step="0.5" min="0" id="setSickQuota" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+          <label class="block text-xs font-medium text-rose-600 dark:text-rose-400 mb-1">รหัสผ่านผู้ดูแลระบบ (Admin Password)</label>
+          <input type="text" id="setAdminPassword" required placeholder="ค่าเริ่มต้น: 1234" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('quotaModal')" class="px-4 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">บันทึกการตั้งค่า</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: เชื่อมต่อ Cloud -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+            <i data-lucide="cloud" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base">เชื่อมต่อฐานข้อมูล Google Sheets</h3>
+            <p class="text-xs text-slate-500">ซิงก์ข้อมูลข้ามอุปกรณ์และแชร์ให้ผู้อื่นดูแบบ Read-Only</p>
+          </div>
+        </div>
+        <button onclick="closeModal('cloudModal')" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex border-b border-slate-200 dark:border-slate-800 text-xs font-medium">
+        <button onclick="switchCloudTab(1)" id="tabCloud1" class="px-4 py-2.5 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400">1. ตั้งค่า URL เชื่อมต่อ</button>
+        <button onclick="switchCloudTab(2)" id="tabCloud2" class="px-4 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-700">2. คัดลอกโค้ด Apps Script</button>
+      </div>
+
+      <div id="cloudPane1" class="space-y-4">
+        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 space-y-1">
+          <p class="font-semibold">ข้อควรระวัง:</p>
+          <p>ลิงก์ Web App URL ต้องลงท้ายด้วย <code class="px-1.5 py-0.5 rounded bg-amber-200/60 dark:bg-amber-900 font-mono font-bold">/exec</code> เท่านั้น (ห้ามใช้ลิงก์ <code>/dev</code>)</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Google Apps Script Web App URL</label>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="disconnectCloud()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">ยกเลิกการเชื่อมต่อ</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('cloudModal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">ปิด</button>
+            <button type="button" onclick="saveCloudUrl()" class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">บันทึกและเชื่อมต่อ</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="cloudPane2" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <p class="text-xs text-slate-600 dark:text-slate-300">นำไปวางใน Google Sheets &gt; <b>ส่วนขยาย (Extensions) &gt; Apps Script</b></p>
+          <button onclick="copyAppsScriptCode()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span id="copyBtnText">คัดลอกโค้ด</span>
+          </button>
+        </div>
+        <pre id="appsScriptCodeBlock" class="p-3.5 rounded-2xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-x-auto max-h-60 leading-relaxed select-all"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: สำรอง / ส่งออกข้อมูล -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg">สำรองและส่งออกข้อมูล</h3>
+        <button onclick="closeModal('backupModal')" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">ดาวน์โหลดประวัติการลาทั้งหมดเก็บไว้เป็นไฟล์สำรอง หรือเปิดดูใน Excel</p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button onclick="exportCSV()" class="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 transition">
+          <i data-lucide="file-spreadsheet" class="w-6 h-6 text-emerald-600"></i>
+          <span class="text-xs font-semibold">ส่งออก CSV (Excel)</span>
+        </button>
+        <button onclick="exportJSON()" class="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition">
+          <i data-lucide="file-json" class="w-6 h-6 text-indigo-600"></i>
+          <span class="text-xs font-semibold">สำรองไฟล์ JSON</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium shadow-xl">
+      <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+      <span id="toastMessage">บันทึกสำเร็จ</span>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_DATA = 'leave_tracker_data_v2';
+    const STORAGE_KEY_URL  = 'leave_tracker_gas_url_v2';
+    const STORAGE_KEY_THEME = 'leave_tracker_theme';
+
+    let state = {
+      settings: {
+        profileName: 'ผู้ใช้งาน',
+        cycleStart: '2026-11-01',
+        cycleEnd: '2027-10-31',
+        annualQuota: 10,
+        carryOver: 0,
+        businessQuota: 6,
+        sickQuota: 30,
+        adminPassword: '1234'
+      },
+      leaves: []
+    };
+
+    let isAdmin = false;
+    let adminPasswordSession = '';
+    let chartInstance = null;
+
+    const GAS_BACKEND_CODE = [
+      "function doGet(e) { return handleRequest('GET', e); }",
+      "function doPost(e) { return handleRequest('POST', e); }",
+      "",
+      "function handleRequest(method, e) {",
+      "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+      "  setupSheets(ss);",
+      "  try {",
+      "    if (method === 'GET') {",
+      "      return createJsonResponse({ status: 'success', data: getAllData(ss) });",
+      "    }",
+      "    if (method === 'POST') {",
+      "      const payload = JSON.parse(e.postData.contents);",
+      "      const currentSettings = getSettings(ss);",
+      "      const validPassword = String(currentSettings.adminPassword || '1234');",
+      "      if (String(payload.password) !== validPassword) {",
+      "        return createJsonResponse({ status: 'error', message: 'รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง' });",
+      "      }",
+      "      if (payload.action === 'syncAll') {",
+      "        if (payload.settings) saveSettings(ss, payload.settings);",
+      "        if (payload.leaves) saveLeaves(ss, payload.leaves);",
+      "        return createJsonResponse({ status: 'success', data: getAllData(ss) });",
+      "      }",
+      "    }",
+      "  } catch (err) {",
+      "    return createJsonResponse({ status: 'error', message: err.toString() });",
+      "  }",
+      "}",
+      "",
+      "function setupSheets(ss) {",
+      "  let sSheet = ss.getSheetByName('Settings');",
+      "  if (!sSheet) {",
+      "    sSheet = ss.insertSheet('Settings');",
+      "    sSheet.appendRow(['Key', 'Value']);",
+      "    sSheet.getRange(2, 1, 8, 2).setValues([",
+      "      ['profileName', 'ผู้ใช้งาน'], ['cycleStart', '2026-11-01'], ['cycleEnd', '2027-10-31'],",
+      "      ['annualQuota', 10], ['carryOver', 0], ['businessQuota', 6], ['sickQuota', 30], ['adminPassword', '1234']",
+      "    ]);",
+      "  }",
+      "  let lSheet = ss.getSheetByName('Leaves');",
+      "  if (!lSheet) {",
+      "    lSheet = ss.insertSheet('Leaves');",
+      "    lSheet.appendRow(['ID', 'Type', 'StartDate', 'EndDate', 'Days', 'DurationType', 'ExcludeWeekends', 'Note', 'CreatedAt']);",
+      "  }",
+      "}",
+      "",
+      "function getAllData(ss) { return { settings: getSettings(ss), leaves: getLeaves(ss) }; }",
+      "",
+      "function getSettings(ss) {",
+      "  const rows = ss.getSheetByName('Settings').getDataRange().getValues();",
+      "  const obj = {}; const nums = ['annualQuota', 'carryOver', 'businessQuota', 'sickQuota'];",
+      "  for (let i = 1; i < rows.length; i++) {",
+      "    const k = String(rows[i][0]).trim(); let v = rows[i][1];",
+      "    if (!k) continue;",
+      "    if (v instanceof Date) v = Utilities.formatDate(v, ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd');",
+      "    else if (nums.includes(k)) v = Number(v) || 0;",
+      "    else v = String(v);",
+      "    obj[k] = v;",
+      "  }",
+      "  return obj;",
+      "}",
+      "",
+      "function saveSettings(ss, obj) {",
+      "  const sheet = ss.getSheetByName('Settings');",
+      "  sheet.clearContents(); sheet.appendRow(['Key', 'Value']);",
+      "  const rows = Object.keys(obj).map(k => [k, obj[k]]);",
+      "  if (rows.length) sheet.getRange(2, 1, rows.length, 2).setValues(rows);",
+      "}",
+      "",
+      "function getLeaves(ss) {",
+      "  const rows = ss.getSheetByName('Leaves').getDataRange().getValues();",
+      "  const tz = ss.getSpreadsheetTimeZone(); const list = [];",
+      "  for (let i = 1; i < rows.length; i++) {",
+      "    const r = rows[i]; if (!r[0]) continue;",
+      "    const fmt = (d) => (d instanceof Date) ? Utilities.formatDate(d, tz, 'yyyy-MM-dd') : String(d);",
+      "    list.push({ id: String(r[0]), type: String(r[1]), startDate: fmt(r[2]), endDate: fmt(r[3]), days: Number(r[4])||0, durationType: String(r[5]||'full'), excludeWeekends: String(r[6]).toUpperCase()==='TRUE', note: String(r[7]||''), createdAt: String(r[8]||'') });",
+      "  }",
+      "  return list;",
+      "}",
+      "",
+      "function saveLeaves(ss, arr) {",
+      "  const sheet = ss.getSheetByName('Leaves');",
+      "  sheet.clearContents();",
+      "  sheet.appendRow(['ID', 'Type', 'StartDate', 'EndDate', 'Days', 'DurationType', 'ExcludeWeekends', 'Note', 'CreatedAt']);",
+      "  if (Array.isArray(arr) && arr.length) {",
+      "    const rows = arr.map(x => [x.id, x.type, x.startDate, x.endDate, Number(x.days)||0, x.durationType, Boolean(x.excludeWeekends), x.note||'', x.createdAt||'']);",
+      "    sheet.getRange(2, 1, rows.length, 9).setValues(rows);",
+      "  }",
+      "}",
+      "",
+      "function createJsonResponse(obj) {",
+      "  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);",
+      "}"
+    ].join("\n");
+
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function safeRemoveStorage(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      const codeEl = document.getElementById('appsScriptCodeBlock');
+      if (codeEl) codeEl.textContent = GAS_BACKEND_CODE;
+
+      const savedLocal = safeGetStorage(STORAGE_KEY_DATA);
+      if (savedLocal) {
+        try { state = JSON.parse(savedLocal); } catch (e) {}
+      }
+
+      const cloudUrl = getCloudUrl();
+      updateCloudIndicator(cloudUrl);
+      renderAll();
+      if (window.lucide) lucide.createIcons();
+
+      if (cloudUrl) {
+        syncFromCloud(false);
+      }
+    });
+
+    function getCloudUrl() {
+      return safeGetStorage(STORAGE_KEY_URL) || DEFAULT_GAS_URL || '';
+    }
+
+    function updateCloudIndicator(url) {
+      const dot = document.getElementById('cloudDot');
+      const label = document.getElementById('cloudLabel');
+      const btnRefresh = document.getElementById('btnRefresh');
+      if (url) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        label.textContent = 'ซิงก์ Cloud แล้ว';
+        btnRefresh.classList.remove('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'เชื่อมต่อ Cloud';
+        btnRefresh.classList.add('hidden');
+      }
+    }
+
+    async function syncFromCloud(showNotify = true) {
+      const url = getCloudUrl();
+      if (!url) return;
+
+      const btnRefresh = document.getElementById('btnRefresh');
+      btnRefresh.classList.add('animate-spin');
+
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status === 'success' && json.data) {
+          if (json.data.settings && Object.keys(json.data.settings).length > 0) {
+            state.settings = { ...state.settings, ...json.data.settings };
+          }
+          if (Array.isArray(json.data.leaves)) {
+            state.leaves = json.data.leaves;
+          }
+          safeSetStorage(STORAGE_KEY_DATA, JSON.stringify(state));
+          renderAll();
+          if (showNotify) showToast('อัปเดตข้อมูลล่าสุดจาก Google Sheets แล้ว');
+        } else {
+          if (showNotify) showToast(json.message || 'ไม่สามารถดึงข้อมูลได้', true);
+        }
+      } catch (err) {
+        if (showNotify) showToast('เชื่อมต่อ Cloud ไม่สำเร็จ กรุณาตรวจสอบลิงก์ /exec', true);
+      } finally {
+        btnRefresh.classList.remove('animate-spin');
+      }
+    }
+
+    async function pushToCloud() {
+      safeSetStorage(STORAGE_KEY_DATA, JSON.stringify(state));
+      const url = getCloudUrl();
+      if (!url) {
+        showToast('บันทึกข้อมูลลงเครื่องเรียบร้อยแล้ว');
+        return;
+      }
+
+      showToast('กำลังซิงก์ข้อมูลขึ้น Google Sheets...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'syncAll',
+            password: adminPasswordSession || state.settings.adminPassword,
+            settings: state.settings,
+            leaves: state.leaves
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          showToast('บันทึกและซิงก์ขึ้น Google Sheets สำเร็จ!');
+        } else {
+          showToast(json.message || 'รหัสผ่านไม่ถูกต้อง ซิงก์ไม่สำเร็จ', true);
+        }
+      } catch (err) {
+        showToast('บันทึกในเครื่องแล้ว แต่ซิงก์ Cloud ไม่สำเร็จ', true);
+      }
+    }
+
+    function toggleAdminAuth() {
+      if (isAdmin) {
+        isAdmin = false;
+        adminPasswordSession = '';
+        updateAdminUI();
+        showToast('เปลี่ยนเป็นโหมดผู้เข้าชม (ล็อกการแก้ไข)');
+        return;
+      }
+
+      const inputPwd = prompt('กรอกรหัสผ่านผู้ดูแลระบบ (Admin Password) เพื่อปลดล็อกการแก้ไข:\n(ค่าเริ่มต้นคือ 1234)');
+      if (inputPwd === null) return;
+
+      const validPwd = String(state.settings.adminPassword || '1234');
+      if (String(inputPwd) === validPwd) {
+        isAdmin = true;
+        adminPasswordSession = inputPwd;
+        updateAdminUI();
+        showToast('ปลดล็อกโหมดผู้ดูแลระบบสำเร็จ');
+      } else {
+        showToast('รหัสผ่านไม่ถูกต้อง!', true);
+      }
+    }
+
+    function updateAdminUI() {
+      const icon = document.getElementById('adminIcon');
+      const label = document.getElementById('adminLabel');
+      const btn = document.getElementById('btnAdminToggle');
+      const adminEls = document.querySelectorAll('.admin-only');
+
+      if (isAdmin) {
+        icon.setAttribute('data-lucide', 'unlock');
+        icon.className = 'w-3.5 h-3.5 text-emerald-500';
+        label.textContent = 'ผู้ดูแล (ปลดล็อก)';
+        btn.classList.add('ring-2', 'ring-emerald-500/40');
+        adminEls.forEach(el => el.classList.remove('hidden'));
+      } else {
+        icon.setAttribute('data-lucide', 'lock');
+        icon.className = 'w-3.5 h-3.5 text-rose-500';
+        label.textContent = 'ผู้เข้าชม (ล็อก)';
+        btn.classList.remove('ring-2', 'ring-emerald-500/40');
+        adminEls.forEach(el => el.classList.add('hidden'));
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAll() {
+      const { settings, leaves } = state;
+
+      document.getElementById('displayProfileName').textContent = settings.profileName || 'ผู้ใช้งาน';
+      document.getElementById('cycleBadge').textContent = `รอบปี: ${formatThaiDate(settings.cycleStart)} – ${formatThaiDate(settings.cycleEnd)}`;
+
+      const today = new Date();
+      const endCycle = new Date(settings.cycleEnd);
+      const diffDays = Math.ceil((endCycle - today) / (1000 * 60 * 60 * 24));
+      document.getElementById('daysRemainingText').textContent = diffDays >= 0 ? `(เหลือเวลาในรอบปีอีก ${diffDays} วัน)` : '(สิ้นสุดรอบปีแล้ว)';
+
+      const cycleLeaves = leaves.filter(l => l.startDate >= settings.cycleStart && l.startDate <= settings.cycleEnd);
+
+      const usedAnnual = sumDays(cycleLeaves, 'annual');
+      const usedBusiness = sumDays(cycleLeaves, 'business');
+      const usedSick = sumDays(cycleLeaves, 'sick');
+
+      const maxAnnual = Number(settings.annualQuota || 0) + Number(settings.carryOver || 0);
+      const maxBusiness = Number(settings.businessQuota || 0);
+      const maxSick = Number(settings.sickQuota || 0);
+
+      const remAnnual = Math.max(0, maxAnnual - usedAnnual);
+      const remBusiness = Math.max(0, maxBusiness - usedBusiness);
+      const remSick = Math.max(0, maxSick - usedSick);
+
+      const totalMax = maxAnnual + maxBusiness + maxSick;
+      const totalUsed = usedAnnual + usedBusiness + usedSick;
+      const totalRem = remAnnual + remBusiness + remSick;
+
+      updateKPI('Total', totalRem, totalMax, totalUsed);
+      updateKPI('Annual', remAnnual, maxAnnual, usedAnnual);
+      updateKPI('Business', remBusiness, maxBusiness, usedBusiness);
+      updateKPI('Sick', remSick, maxSick, usedSick);
+
+      const carryBadge = document.getElementById('carryOverBadge');
+      if (Number(settings.carryOver) > 0) {
+        carryBadge.textContent = `(+ยกยอด ${settings.carryOver})`;
+        carryBadge.classList.remove('hidden');
+      } else {
+        carryBadge.classList.add('hidden');
+      }
+
+      renderTimeline(cycleLeaves);
+      renderTable(cycleLeaves);
+      renderChart(cycleLeaves);
+      updateAdminUI();
+    }
+
+    function sumDays(list, type) {
+      return list.filter(x => x.type === type).reduce((acc, cur) => acc + (Number(cur.days) || 0), 0);
+    }
+
+    function updateKPI(key, remain, max, used) {
+      document.getElementById(`kpi${key}Remain`).textContent = formatNum(remain);
+      document.getElementById(`kpi${key}Max`).textContent = formatNum(max);
+      document.getElementById(`kpi${key}Used`).textContent = formatNum(used);
+
+      const pct = max > 0 ? Math.round((remain / max) * 100) : 0;
+      document.getElementById(`pct${key}`).textContent = `${pct}%`;
+
+      const circumference = 2 * Math.PI * 26;
+      const offset = circumference - (pct / 100) * circumference;
+      document.getElementById(`ring${key}`).style.strokeDashoffset = offset;
+    }
+
+    function renderTimeline(cycleLeaves) {
+      const container = document.getElementById('recentTimeline');
+      const sorted = [...cycleLeaves].sort((a, b) => b.startDate.localeCompare(a.startDate)).slice(0, 5);
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">ยังไม่มีรายการบันทึกการลาในรอบปีนี้</div>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map(item => {
+        const meta = getTypeMeta(item.type);
+        return `
+          <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+            <div class="w-9 h-9 rounded-xl ${meta.bg} ${meta.text} flex items-center justify-center shrink-0 font-bold text-xs">
+              ${formatNum(item.days)}ว.
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <p class="text-xs font-semibold truncate">${meta.label}</p>
+                <span class="text-[11px] text-slate-400 shrink-0">${formatThaiDate(item.startDate)}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${item.note || 'ไม่มีหมายเหตุ'}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTable(cycleLeaves) {
+      const tbody = document.getElementById('leaveTableBody');
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filterType = document.getElementById('typeFilter').value;
+
+      const filtered = cycleLeaves
+        .filter(item => filterType === 'all' || item.type === filterType)
+        .filter(item => !search || (item.note && item.note.toLowerCase().includes(search)) || item.startDate.includes(search))
+        .sort((a, b) => b.startDate.localeCompare(a.startDate));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-xs text-slate-400">ไม่พบประวัติการลาตามเงื่อนไขที่เลือก</td></tr>`;
+        return;
+      }
+
+      const durMap = { full: 'เต็มวัน', half_morning: 'ครึ่งวันเช้า', half_afternoon: 'ครึ่งวันบ่าย' };
+
+      tbody.innerHTML = filtered.map(item => {
+        const meta = getTypeMeta(item.type);
+        const dateText = item.startDate === item.endDate
+          ? formatThaiDate(item.startDate)
+          : `${formatThaiDate(item.startDate)} – ${formatThaiDate(item.endDate)}`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <td class="py-3.5 px-6">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium ${meta.bg} ${meta.text}">
+                ${meta.icon} ${meta.label}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-medium whitespace-nowrap">${dateText}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">${durMap[item.durationType] || 'เต็มวัน'}</td>
+            <td class="py-3.5 px-4 text-xs font-bold text-right">${formatNum(item.days)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-300 max-w-xs truncate">${item.note || '-'}</td>
+            <td class="py-3.5 px-6 text-right admin-only ${isAdmin ? '' : 'hidden'}">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openLeaveModal('${item.id}')" title="แก้ไข" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deleteLeave('${item.id}')" title="ลบ" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderChart(cycleLeaves) {
+      if (!window.Chart) return;
+      const canvas = document.getElementById('leaveChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const annualData = Array(12).fill(0);
+      const businessData = Array(12).fill(0);
+      const sickData = Array(12).fill(0);
+
+      cycleLeaves.forEach(item => {
+        const m = new Date(item.startDate).getMonth();
+        if (!isNaN(m)) {
+          if (item.type === 'annual') annualData[m] += Number(item.days) || 0;
+          if (item.type === 'business') businessData[m] += Number(item.days) || 0;
+          if (item.type === 'sick') sickData[m] += Number(item.days) || 0;
+        }
+      });
+
+      if (chartInstance) chartInstance.destroy();
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.15)';
+      const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            { label: 'พักร้อน', data: annualData, backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'ลากิจ', data: businessData, backgroundColor: '#f59e0b', borderRadius: 6 },
+            { label: 'ลาป่วย', data: sickData, backgroundColor: '#f43f5e', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { color: tickColor, font: { family: 'Prompt', size: 11 } } },
+            y: { stacked: true, beginAtZero: true, grid: { color: gridColor }, ticks: { stepSize: 1, color: tickColor, font: { family: 'Prompt', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function openLeaveModal(editId = null) {
+      if (!isAdmin) return showToast('กรุณาปลดล็อกโหมดผู้ดูแลระบบก่อน', true);
+      const form = document.getElementById('leaveForm');
+      form.reset();
+      document.getElementById('editLeaveId').value = '';
+
+      if (editId) {
+        const item = state.leaves.find(x => x.id === editId);
+        if (!item) return;
+        document.getElementById('leaveModalTitle').textContent = 'แก้ไขรายการลา';
+        document.getElementById('editLeaveId').value = item.id;
+        document.querySelector(`input[name="leaveType"][value="${item.type}"]`).checked = true;
+        document.getElementById('durationType').value = item.durationType || 'full';
+        document.getElementById('startDate').value = item.startDate;
+        document.getElementById('endDate').value = item.endDate;
+        document.getElementById('excludeWeekends').checked = item.excludeWeekends !== false;
+        document.getElementById('leaveNote').value = item.note || '';
+      } else {
+        document.getElementById('leaveModalTitle').textContent = 'บันทึกการลาใหม่';
+        const todayStr = new Date().toISOString().split('T')[0];
+        document.getElementById('startDate').value = todayStr;
+        document.getElementById('endDate').value = todayStr;
+      }
+      onDurationChange();
+      openModal('leaveModal');
+    }
+
+    function onDurationChange() {
+      const dur = document.getElementById('durationType').value;
+      const endWrapper = document.getElementById('endDateWrapper');
+      if (dur !== 'full') {
+        endWrapper.classList.add('opacity-50', 'pointer-events-none');
+        document.getElementById('endDate').value = document.getElementById('startDate').value;
+      } else {
+        endWrapper.classList.remove('opacity-50', 'pointer-events-none');
+      }
+      calculateDaysPreview();
+    }
+
+    function calculateDaysPreview() {
+      const dur = document.getElementById('durationType').value;
+      const startStr = document.getElementById('startDate').value;
+      let endStr = document.getElementById('endDate').value;
+
+      if (dur !== 'full') {
+        document.getElementById('endDate').value = startStr;
+        document.getElementById('previewDaysCount').textContent = '0.5';
+        return 0.5;
+      }
+
+      if (!startStr || !endStr) return 0;
+      const start = new Date(startStr);
+      const end = new Date(endStr);
+      if (end < start) {
+        document.getElementById('endDate').value = startStr;
+        document.getElementById('previewDaysCount').textContent = '1';
+        return 1;
+      }
+
+      const excludeWk = document.getElementById('excludeWeekends').checked;
+      let count = 0;
+      let cur = new Date(start);
+      while (cur <= end) {
+        const day = cur.getDay();
+        if (!excludeWk || (day !== 0 && day !== 6)) {
+          count++;
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      document.getElementById('previewDaysCount').textContent = count;
+      return count;
+    }
+
+    async function handleSaveLeave(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      const id = document.getElementById('editLeaveId').value || ('LV-' + Date.now());
+      const type = document.querySelector('input[name="leaveType"]:checked').value;
+      const durationType = document.getElementById('durationType').value;
+      const startDate = document.getElementById('startDate').value;
+      const endDate = durationType === 'full' ? document.getElementById('endDate').value : startDate;
+      const excludeWeekends = document.getElementById('excludeWeekends').checked;
+      const days = calculateDaysPreview();
+      const note = document.getElementById('leaveNote').value.trim();
+
+      const record = {
+        id, type, startDate, endDate, days, durationType, excludeWeekends, note,
+        createdAt: new Date().toISOString()
+      };
+
+      const idx = state.leaves.findIndex(x => x.id === id);
+      if (idx >= 0) state.leaves[idx] = record;
+      else state.leaves.push(record);
+
+      closeModal('leaveModal');
+      renderAll();
+      await pushToCloud();
+    }
+
+    async function deleteLeave(id) {
+      if (!isAdmin) return;
+      if (!confirm('ยืนยันการลบรายการลานี้ใช่หรือไม่?')) return;
+      state.leaves = state.leaves.filter(x => x.id !== id);
+      renderAll();
+      await pushToCloud();
+    }
+
+    function openQuotaModal() {
+      if (!isAdmin) return showToast('กรุณาปลดล็อกโหมดผู้ดูแลระบบก่อน', true);
+      const s = state.settings;
+      document.getElementById('setProfileName').value = s.profileName || '';
+      document.getElementById('setCycleStart').value = s.cycleStart || '';
+      document.getElementById('setCycleEnd').value = s.cycleEnd || '';
+      document.getElementById('setAnnualQuota').value = s.annualQuota ?? 10;
+      document.getElementById('setCarryOver').value = s.carryOver ?? 0;
+      document.getElementById('setBusinessQuota').value = s.businessQuota ?? 6;
+      document.getElementById('setSickQuota').value = s.sickQuota ?? 30;
+      document.getElementById('setAdminPassword').value = s.adminPassword || '1234';
+      openModal('quotaModal');
+    }
+
+    function setCyclePreset(type) {
+      const year = new Date().getFullYear();
+      if (type === 'jan') {
+        document.getElementById('setCycleStart').value = `${year}-01-01`;
+        document.getElementById('setCycleEnd').value = `${year}-12-31`;
+      } else {
+        document.getElementById('setCycleStart').value = `${year}-11-01`;
+        document.getElementById('setCycleEnd').value = `${year + 1}-10-31`;
+      }
+    }
+
+    async function handleSaveSettings(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      state.settings = {
+        profileName: document.getElementById('setProfileName').value.trim(),
+        cycleStart: document.getElementById('setCycleStart').value,
+        cycleEnd: document.getElementById('setCycleEnd').value,
+        annualQuota: Number(document.getElementById('setAnnualQuota').value) || 0,
+        carryOver: Number(document.getElementById('setCarryOver').value) || 0,
+        businessQuota: Number(document.getElementById('setBusinessQuota').value) || 0,
+        sickQuota: Number(document.getElementById('setSickQuota').value) || 0,
+        adminPassword: document.getElementById('setAdminPassword').value.trim() || '1234'
+      };
+      adminPasswordSession = state.settings.adminPassword;
+      closeModal('quotaModal');
+      renderAll();
+      await pushToCloud();
+    }
+
+    function openCloudModal() {
+      document.getElementById('gasUrlInput').value = getCloudUrl();
+      switchCloudTab(1);
+      openModal('cloudModal');
+    }
+
+    function switchCloudTab(num) {
+      document.getElementById('cloudPane1').classList.toggle('hidden', num !== 1);
+      document.getElementById('cloudPane2').classList.toggle('hidden', num !== 2);
+      document.getElementById('tabCloud1').className = num === 1
+        ? 'px-4 py-2.5 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400'
+        : 'px-4 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-700';
+      document.getElementById('tabCloud2').className = num === 2
+        ? 'px-4 py-2.5 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400'
+        : 'px-4 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-700';
+    }
+
+    function saveCloudUrl() {
+      const url = document.getElementById('gasUrlInput').value.trim();
+      if (!url) return showToast('กรุณากรอกลิงก์ Web App URL', true);
+      if (url.endsWith('/dev')) {
+        return showToast('ลิงก์ /dev ใช้งานไม่ได้ กรุณาใช้ลิงก์ที่ลงท้ายด้วย /exec', true);
+      }
+      safeSetStorage(STORAGE_KEY_URL, url);
+      updateCloudIndicator(url);
+      closeModal('cloudModal');
+      syncFromCloud(true);
+    }
+
+    function disconnectCloud() {
+      safeRemoveStorage(STORAGE_KEY_URL);
+      document.getElementById('gasUrlInput').value = '';
+      updateCloudIndicator('');
+      closeModal('cloudModal');
+      showToast('ยกเลิกการเชื่อมต่อ Cloud แล้ว');
+    }
+
+    function copyAppsScriptCode() {
+      if (navigator.clipboard) navigator.clipboard.writeText(GAS_BACKEND_CODE);
+      const btnText = document.getElementById('copyBtnText');
+      btnText.textContent = 'คัดลอกแล้ว!';
+      setTimeout(() => btnText.textContent = 'คัดลอกโค้ด', 2000);
+    }
+
+    function openBackupModal() { openModal('backupModal'); }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, `leave-backup-${new Date().toISOString().slice(0, 10)}.json`);
+    }
+
+    function exportCSV() {
+      const headers = ['ID', 'ประเภท', 'วันที่เริ่ม', 'วันที่สิ้นสุด', 'จำนวนวัน', 'รูปแบบ', 'หมายเหตุ'];
+      const rows = state.leaves.map(l => [l.id, l.type, l.startDate, l.endDate, l.days, l.durationType, `"${(l.note||'').replace(/"/g, '""')}"`]);
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, `leave-history-${new Date().toISOString().slice(0, 10)}.csv`);
+    }
+
+    function downloadBlob(blob, filename) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function initTheme() {
+      const saved = safeGetStorage(STORAGE_KEY_THEME);
+      if (saved === 'dark') document.documentElement.classList.add('dark');
+      updateThemeIcon();
+    }
+
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      safeSetStorage(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+      updateThemeIcon();
+      renderAll();
+    }
+
+    function updateThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('themeIcon');
+      if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function getTypeMeta(type) {
+      if (type === 'annual') return { label: 'ลาพักร้อน', icon: '🌴', bg: 'bg-emerald-50 dark:bg-emerald-950/60', text: 'text-emerald-600 dark:text-emerald-400' };
+      if (type === 'business') return { label: 'ลากิจส่วนตัว', icon: '💼', bg: 'bg-amber-50 dark:bg-amber-950/60', text: 'text-amber-600 dark:text-amber-400' };
+      return { label: 'ลาป่วย', icon: '🩺', bg: 'bg-rose-50 dark:bg-rose-950/60', text: 'text-rose-600 dark:text-rose-400' };
+    }
+
+    function formatThaiDate(isoStr) {
+      if (!isoStr) return '-';
+      const parts = String(isoStr).split('-');
+      if (parts.length !== 3) return isoStr;
+      const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const y = Number(parts[0]);
+      const m = thaiMonths[Number(parts[1]) - 1] || '';
+      const d = Number(parts[2]);
+      return `${d} ${m} ${y}`;
+    }
+
+    function formatNum(n) {
+      return Number.isInteger(n) ? n : Number(n).toFixed(1);
+    }
+
+    let toastTimer;
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastMessage').textContent = msg;
+      if (icon) {
+        icon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
+        icon.className = isError ? 'w-4 h-4 text-rose-400' : 'w-4 h-4 text-emerald-400 dark:text-emerald-600';
+      }
+      if (window.lucide) lucide.createIcons();
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
