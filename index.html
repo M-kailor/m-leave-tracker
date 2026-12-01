@@ -42,7 +42,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
 
-  <!-- ฝังลิงก์ Web App URL (/exec) ตรงนี้ได้หากต้องการ -->
+  <!-- [COMMENT: ฝังลิงก์ Web App URL (/exec) ตรงนี้ได้หากต้องการ] -->
   <script>
     const DEFAULT_GAS_URL = "";
   </script>
@@ -121,90 +121,94 @@
       <div class="absolute right-32 -bottom-16 w-48 h-48 rounded-full bg-purple-400/20 blur-xl pointer-events-none"></div>
     </section>
 
-    <!-- KPI Cards Grid -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex items-center justify-between gap-2">
-        <div class="space-y-1.5">
-          <span class="inline-flex items-center gap-1.5 text-lg sm:text-xl font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-lg">
-            <i data-lucide="layers" class="w-4 h-4"></i> วันลาคงเหลือรวม
-          </span>
-          <div class="flex flex-wrap items-baseline gap-1.5 pt-1">
-            <span id="kpiTotalRemain" class="text-3xl font-bold tracking-tight">0</span>
-            <span class="text-3xl font-bold tracking-tight text-slate-600 dark:text-slate-300">/ <span id="kpiTotalMax">0</span> วัน</span>
-          </div>
-          <p class="text-xl sm:text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">ใช้ไปแล้ว <span id="kpiTotalUsed">0</span> วัน</p>
-        </div>
-        <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
-          <svg class="w-16 h-16" viewBox="0 0 64 64">
-            <circle class="text-slate-100 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" />
-            <circle id="ringTotal" class="text-indigo-600 progress-ring__circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="0" />
-          </svg>
-          <span id="pctTotal" class="absolute text-xs font-bold text-indigo-600 dark:text-indigo-400">100%</span>
-        </div>
-      </div>
+    <!-- [COMMENT: การ์ดสรุปวันลา 3 ประเภทหลัก — ตัด "วันลาคงเหลือรวม" ออก และจัดหัวข้อให้อยู่ระดับเดียวกัน] -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
 
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex items-center justify-between gap-2">
-        <div class="space-y-1.5">
-          <span class="inline-flex items-center gap-1.5 text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg">
-            <i data-lucide="palmtree" class="w-4 h-4"></i> ลาพักร้อน
+      <!-- [COMMENT: การ์ด 1: ลาพักร้อน — แก้ข้อความ/ขนาดตัวอักษรได้ที่นี่] -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <!-- [COMMENT: ข้อความประเภทการลา (ระดับเดียวกัน)] -->
+          <span class="kpi-category-text inline-flex items-center gap-2 text-xl font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-xl">
+            <i data-lucide="palmtree" class="w-5 h-5 shrink-0"></i> ลาพักร้อน
           </span>
-          <div class="flex flex-wrap items-baseline gap-1.5 pt-1">
-            <span id="kpiAnnualRemain" class="text-3xl font-bold tracking-tight">0</span>
-            <span class="text-3xl font-bold tracking-tight text-slate-600 dark:text-slate-300">/ <span id="kpiAnnualMax">0</span> วัน</span>
+          <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
+            <svg class="w-14 h-14" viewBox="0 0 64 64">
+              <circle class="text-slate-100 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" />
+              <circle id="ringAnnual" class="text-emerald-500 progress-ring__circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="0" />
+            </svg>
+            <span id="pctAnnual" class="absolute text-xs font-bold text-emerald-600 dark:text-emerald-400">100%</span>
           </div>
-          <p class="text-xl sm:text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
-            ใช้ไป <span id="kpiAnnualUsed">0</span> วัน
-            <span id="carryOverBadge" class="hidden text-base font-semibold text-emerald-600 dark:text-emerald-400 ml-1">(+ยกยอด 0)</span>
+        </div>
+        <div class="space-y-1.5">
+          <!-- [COMMENT: ตัวเลขคงเหลือ + โควตารวม (เพิ่มขนาดตัวอักษรได้ที่คลาส text-3xl)] -->
+          <div class="flex flex-wrap items-baseline gap-1.5">
+            <span id="kpiAnnualRemain" class="kpi-remain-text text-3xl font-bold tracking-tight">0</span>
+            <span class="kpi-max-text text-3xl font-bold tracking-tight text-slate-600 dark:text-slate-300">/ <span id="kpiAnnualMax">0</span> วัน</span>
+          </div>
+          <!-- [COMMENT: ข้อความยอดที่ใช้ไปแล้วของลาพักร้อน (แก้คำ/ขนาดตัวอักษรได้ที่นี่)] -->
+          <p class="kpi-used-text text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
+            ใช้ไปแล้ว <span id="kpiAnnualUsed">0</span> วัน
+            <span id="carryOverBadge" class="hidden text-lg font-semibold text-emerald-600 dark:text-emerald-400 ml-1">(+ยกยอด 0)</span>
           </p>
         </div>
-        <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
-          <svg class="w-16 h-16" viewBox="0 0 64 64">
-            <circle class="text-slate-100 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" />
-            <circle id="ringAnnual" class="text-emerald-500 progress-ring__circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="0" />
-          </svg>
-          <span id="pctAnnual" class="absolute text-xs font-bold text-emerald-600 dark:text-emerald-400">100%</span>
+      </div>
+
+      <!-- [COMMENT: การ์ด 2: ลากิจส่วนตัว — แสดงคงเหลือและที่ใช้ไปแล้วเป็น "วัน ชม. นาที"] -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <!-- [COMMENT: ข้อความประเภทการลา (ระดับเดียวกัน)] -->
+          <span class="kpi-category-text inline-flex items-center gap-2 text-xl font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-3 py-1.5 rounded-xl">
+            <i data-lucide="briefcase" class="w-5 h-5 shrink-0"></i> ลากิจส่วนตัว
+          </span>
+          <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
+            <svg class="w-14 h-14" viewBox="0 0 64 64">
+              <circle class="text-slate-100 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" />
+              <circle id="ringBusiness" class="text-amber-500 progress-ring__circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="0" />
+            </svg>
+            <span id="pctBusiness" class="absolute text-xs font-bold text-amber-600 dark:text-amber-400">100%</span>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <!-- [COMMENT: คงเหลือลากิจ (แสดงเป็น วัน ชม. นาที) และโควตารวม] -->
+          <div class="flex flex-wrap items-baseline gap-1.5">
+            <span id="kpiBusinessRemain" class="kpi-remain-text text-3xl font-bold tracking-tight">0 นาที</span>
+            <span class="kpi-max-text text-2xl font-bold tracking-tight text-slate-500 dark:text-slate-400">/ <span id="kpiBusinessMax">0</span> วัน</span>
+          </div>
+          <!-- [COMMENT: ใช้ไปแล้วลากิจ (แสดงเป็น วัน ชม. นาที)] -->
+          <p class="kpi-used-text text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
+            ใช้ไปแล้ว <span id="kpiBusinessUsed">0 นาที</span>
+          </p>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex items-center justify-between gap-2">
-        <div class="space-y-1.5">
-          <span class="inline-flex items-center gap-1.5 text-lg sm:text-xl font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 rounded-lg">
-            <i data-lucide="briefcase" class="w-4 h-4"></i> ลากิจส่วนตัว
+      <!-- [COMMENT: การ์ด 3: ลาป่วย — แก้ข้อความ/ขนาดตัวอักษรได้ที่นี่] -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <!-- [COMMENT: ข้อความประเภทการลา (ระดับเดียวกัน)] -->
+          <span class="kpi-category-text inline-flex items-center gap-2 text-xl font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-3 py-1.5 rounded-xl">
+            <i data-lucide="heart-pulse" class="w-5 h-5 shrink-0"></i> ลาป่วย
           </span>
-          <div class="flex flex-wrap items-baseline gap-1.5 pt-1">
-            <span id="kpiBusinessRemain" class="text-3xl font-bold tracking-tight">0</span>
-            <span class="text-3xl font-bold tracking-tight text-slate-600 dark:text-slate-300">/ <span id="kpiBusinessMax">0</span> วัน</span>
+          <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
+            <svg class="w-14 h-14" viewBox="0 0 64 64">
+              <circle class="text-slate-100 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" />
+              <circle id="ringSick" class="text-rose-500 progress-ring__circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="0" />
+            </svg>
+            <span id="pctSick" class="absolute text-xs font-bold text-rose-600 dark:text-rose-400">100%</span>
           </div>
-          <p class="text-xl sm:text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">ใช้ไปแล้ว <span id="kpiBusinessUsed">0</span> วัน</p>
         </div>
-        <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
-          <svg class="w-16 h-16" viewBox="0 0 64 64">
-            <circle class="text-slate-100 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" />
-            <circle id="ringBusiness" class="text-amber-500 progress-ring__circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="0" />
-          </svg>
-          <span id="pctBusiness" class="absolute text-xs font-bold text-amber-600 dark:text-amber-400">100%</span>
+        <div class="space-y-1.5">
+          <!-- [COMMENT: ตัวเลขคงเหลือ + โควตารวมของลาป่วย (เพิ่มขนาดตัวอักษรได้ที่คลาส text-3xl)] -->
+          <div class="flex flex-wrap items-baseline gap-1.5">
+            <span id="kpiSickRemain" class="kpi-remain-text text-3xl font-bold tracking-tight">0</span>
+            <span class="kpi-max-text text-3xl font-bold tracking-tight text-slate-600 dark:text-slate-300">/ <span id="kpiSickMax">0</span> วัน</span>
+          </div>
+          <!-- [COMMENT: ข้อความยอดที่ใช้ไปแล้วของลาป่วย (แก้คำ/ขนาดตัวอักษรได้ที่นี่)] -->
+          <p class="kpi-used-text text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
+            ใช้ไปแล้ว <span id="kpiSickUsed">0</span> วัน
+          </p>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex items-center justify-between gap-2">
-        <div class="space-y-1.5">
-          <span class="inline-flex items-center gap-1.5 text-lg sm:text-xl font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-2.5 py-1 rounded-lg">
-            <i data-lucide="heart-pulse" class="w-4 h-4"></i> ลาป่วย
-          </span>
-          <div class="flex flex-wrap items-baseline gap-1.5 pt-1">
-            <span id="kpiSickRemain" class="text-3xl font-bold tracking-tight">0</span>
-            <span class="text-3xl font-bold tracking-tight text-slate-600 dark:text-slate-300">/ <span id="kpiSickMax">0</span> วัน</span>
-          </div>
-          <p class="text-xl sm:text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">ใช้ไปแล้ว <span id="kpiSickUsed">0</span> วัน</p>
-        </div>
-        <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
-          <svg class="w-16 h-16" viewBox="0 0 64 64">
-            <circle class="text-slate-100 dark:text-slate-800" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" />
-            <circle id="ringSick" class="text-rose-500 progress-ring__circle" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32" stroke-dasharray="163.36" stroke-dashoffset="0" />
-          </svg>
-          <span id="pctSick" class="absolute text-xs font-bold text-rose-600 dark:text-rose-400">100%</span>
-        </div>
-      </div>
     </section>
 
     <!-- Bento Grid: Chart & Recent Timeline -->
@@ -331,11 +335,10 @@
           </select>
         </div>
 
-        <!-- Hourly / Minute Picker (เฉพาะโหมดระบุชั่วโมง/นาที) -->
         <div id="hourlyInputWrapper" class="hidden p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-amber-800 dark:text-amber-300">ระบุระยะเวลาลากิจ (ขั้นต่ำ 30 นาที)</span>
-            <span class="text-[11px] text-amber-600 dark:text-amber-400">คิดจาก 8 ชม. = 1 วัน</span>
+            <span class="text-[11px] text-amber-600 dark:text-amber-400">1 วัน = 8 ชม. (480 นาที)</span>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -545,6 +548,7 @@
   </div>
 
   <script>
+    // [COMMENT: ค่าคงที่ระบบ — 1 วันทำงาน = 8 ชม. = 480 นาที]
     const STORAGE_KEY_DATA = 'leave_tracker_data_v2';
     const STORAGE_KEY_URL  = 'leave_tracker_gas_url_v2';
     const STORAGE_KEY_THEME = 'leave_tracker_theme';
@@ -819,6 +823,23 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    // [COMMENT: แปลงจำนวน "วัน" เป็นข้อความ "วัน ชม. นาที" สำหรับลากิจ — แก้ไขคำเรียกหน่วยได้ที่นี่]
+    function formatDaysToDHM(daysVal) {
+      const totalMins = Math.max(0, Math.round((Number(daysVal) || 0) * WORK_MINUTES_PER_DAY));
+      if (totalMins === 0) return '0 นาที';
+
+      const days = Math.floor(totalMins / WORK_MINUTES_PER_DAY);
+      const remAfterDays = totalMins % WORK_MINUTES_PER_DAY;
+      const hours = Math.floor(remAfterDays / 60);
+      const minutes = remAfterDays % 60;
+
+      const parts = [];
+      if (days > 0) parts.push(`${days} วัน`);
+      if (hours > 0) parts.push(`${hours} ชม.`);
+      if (minutes > 0) parts.push(`${minutes} นาที`);
+      return parts.join(' ');
+    }
+
     function renderAll() {
       const { settings, leaves } = state;
 
@@ -844,14 +865,9 @@
       const remBusiness = Math.max(0, maxBusiness - usedBusiness);
       const remSick = Math.max(0, maxSick - usedSick);
 
-      const totalMax = maxAnnual + maxBusiness + maxSick;
-      const totalUsed = usedAnnual + usedBusiness + usedSick;
-      const totalRem = remAnnual + remBusiness + remSick;
-
-      updateKPI('Total', totalRem, totalMax, totalUsed);
-      updateKPI('Annual', remAnnual, maxAnnual, usedAnnual);
-      updateKPI('Business', remBusiness, maxBusiness, usedBusiness);
-      updateKPI('Sick', remSick, maxSick, usedSick);
+      updateKPI('Annual', formatNum(remAnnual), formatNum(maxAnnual), formatNum(usedAnnual), remAnnual, maxAnnual);
+      updateKPI('Sick', formatNum(remSick), formatNum(maxSick), formatNum(usedSick), remSick, maxSick);
+      updateKPI('Business', formatDaysToDHM(remBusiness), formatNum(maxBusiness), formatDaysToDHM(usedBusiness), remBusiness, maxBusiness);
 
       const carryBadge = document.getElementById('carryOverBadge');
       if (Number(settings.carryOver) > 0) {
@@ -871,12 +887,12 @@
       return list.filter(x => x.type === type).reduce((acc, cur) => acc + (Number(cur.days) || 0), 0);
     }
 
-    function updateKPI(key, remain, max, used) {
-      document.getElementById(`kpi${key}Remain`).textContent = formatNum(remain);
-      document.getElementById(`kpi${key}Max`).textContent = formatNum(max);
-      document.getElementById(`kpi${key}Used`).textContent = formatNum(used);
+    function updateKPI(key, remainText, maxText, usedText, remainNum, maxNum) {
+      document.getElementById(`kpi${key}Remain`).textContent = remainText;
+      document.getElementById(`kpi${key}Max`).textContent = maxText;
+      document.getElementById(`kpi${key}Used`).textContent = usedText;
 
-      const pct = max > 0 ? Math.round((remain / max) * 100) : 0;
+      const pct = maxNum > 0 ? Math.max(0, Math.min(100, Math.round((remainNum / maxNum) * 100))) : 0;
       document.getElementById(`pct${key}`).textContent = `${pct}%`;
 
       const circumference = 2 * Math.PI * 26;
@@ -910,17 +926,17 @@
 
       container.innerHTML = sorted.map(item => {
         const meta = getTypeMeta(item.type);
-        const badgeLabel = item.durationType && item.durationType.startsWith('hourly:')
-          ? formatDurationLabel(item.durationType)
+        const badgeLabel = item.type === 'business'
+          ? formatDaysToDHM(item.days)
           : `${formatNum(item.days)}ว.`;
         return `
           <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-            <div class="px-2 h-9 min-w-[2.5rem] rounded-xl ${meta.bg} ${meta.text} flex items-center justify-center shrink-0 font-bold text-sm">
+            <div class="px-2 h-9 min-w-[2.5rem] rounded-xl ${meta.bg} ${meta.text} flex items-center justify-center shrink-0 font-bold text-xs">
               ${badgeLabel}
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
-                <p class="text-base font-bold truncate">${meta.label}</p>
+                <p class="text-sm font-bold truncate">${meta.label}</p>
                 <span class="text-[11px] text-slate-400 shrink-0">${formatThaiDate(item.startDate)}</span>
               </div>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${item.note || 'ไม่มีหมายเหตุ'}</p>
@@ -950,6 +966,9 @@
         const dateText = item.startDate === item.endDate
           ? formatThaiDate(item.startDate)
           : `${formatThaiDate(item.startDate)} – ${formatThaiDate(item.endDate)}`;
+        const amountText = item.type === 'business'
+          ? `${formatNum(item.days)} (${formatDaysToDHM(item.days)})`
+          : formatNum(item.days);
 
         return `
           <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
@@ -960,7 +979,7 @@
             </td>
             <td class="py-3.5 px-4 text-sm font-medium whitespace-nowrap">${dateText}</td>
             <td class="py-3.5 px-4 text-sm text-slate-500 dark:text-slate-400">${formatDurationLabel(item.durationType)}</td>
-            <td class="py-3.5 px-4 text-xl font-bold text-right">${formatNum(item.days)}</td>
+            <td class="py-3.5 px-4 text-lg font-bold text-right">${amountText}</td>
             <td class="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-300 max-w-xs truncate">${item.note || '-'}</td>
             <td class="py-3.5 px-6 text-right admin-only ${isAdmin ? '' : 'hidden'}">
               <div class="inline-flex items-center gap-1">
@@ -1113,7 +1132,7 @@
           document.getElementById('leaveMinutes').value = '30';
         }
         const dayRatio = Number((totalMins / WORK_MINUTES_PER_DAY).toFixed(4));
-        document.getElementById('previewDaysCount').textContent = `${formatNum(dayRatio)} (${totalMins} นาที)`;
+        document.getElementById('previewDaysCount').textContent = `${formatNum(dayRatio)} (${formatDaysToDHM(dayRatio)})`;
         return dayRatio;
       }
 
