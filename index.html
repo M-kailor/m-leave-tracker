@@ -42,7 +42,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
 
-  <!-- [COMMENT: ฝังลิงก์ Web App URL (/exec) ตรงนี้ได้หากต้องการ] -->
+  <!-- [COMMENT: ฝังลิงก์ Web App URL (/exec) ตรงนี้] -->
   <script>
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxd6px1dnrYEFkvjfWJAmnkVb4kwwyueZLjkQwGQXL1VvNcNR_wpr9oDN7ZnzxtMmSg7g/exec";
   </script>
@@ -443,6 +443,7 @@
         <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
           <label class="block text-xs font-medium text-rose-600 dark:text-rose-400 mb-1">รหัสผ่านผู้ดูแลระบบ (Admin Password)</label>
           <input type="text" id="setAdminPassword" required placeholder="ค่าเริ่มต้น: 1234" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          <p class="text-[11px] text-slate-400 mt-1">* เมื่อกดบันทึก ระบบจะอัปเดตคอลัมน์ adminPassword ในแท็บ Settings ของ Google Sheets อัตโนมัติ</p>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -532,7 +533,7 @@
     </div>
   </div>
 
-  <!-- MODAL 5: แชร์ลิงก์สำหรับผู้เข้าชม (Share Link) -->
+  <!-- MODAL 5: แชร์ลิงก์สำหรับผู้เข้าชม -->
   <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -614,14 +615,15 @@
       "    if (method === 'POST') {",
       "      const payload = JSON.parse(e.postData.contents);",
       "      const currentSettings = getSettings(ss);",
-      "      const validPassword = String(currentSettings.adminPassword || '1234');",
-      "      if (String(payload.password) !== validPassword) {",
-      "        return createJsonResponse({ status: 'error', message: 'รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง' });",
+      "      const validPassword = String(currentSettings.adminPassword || '1234').trim();",
+      "      const incomingAuth = String(payload.oldPassword !== undefined ? payload.oldPassword : payload.password).trim();",
+      "      if (incomingAuth !== validPassword) {",
+      "        return createJsonResponse({ status: 'error', message: 'รหัสผ่านปัจจุบันไม่ถูกต้อง ไม่สามารถอัปเดต Google Sheets ได้' });",
       "      }",
       "      if (payload.action === 'syncAll') {",
       "        if (payload.settings) saveSettings(ss, payload.settings);",
       "        if (payload.leaves) saveLeaves(ss, payload.leaves);",
-      "        return createJsonResponse({ status: 'success', data: getAllData(ss) });",
+      "        return createJsonResponse({ status: 'success', message: 'ซิงก์ข้อมูลและอัปเดตรหัสผ่านลง Google Sheets สำเร็จ', data: getAllData(ss) });",
       "      }",
       "    }",
       "  } catch (err) {",
@@ -634,7 +636,7 @@
       "  if (!sSheet) {",
       "    sSheet = ss.insertSheet('Settings');",
       "    sSheet.appendRow(['Key', 'Value']);",
-      "    sSheet.getRange(2, 1, 8, 2).setValues([",
+      "    sSheet.getRange(2, 1, 8, 2).setNumberFormat('@').setValues([",
       "      ['profileName', 'Addmin เสือ'], ['cycleStart', '2026-11-01'], ['cycleEnd', '2027-10-31'],",
       "      ['annualQuota', 10], ['carryOver', 0], ['businessQuota', 6], ['sickQuota', 30], ['adminPassword', '1234']",
       "    ]);",
@@ -656,7 +658,7 @@
       "    if (!k) continue;",
       "    if (v instanceof Date) v = Utilities.formatDate(v, ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd');",
       "    else if (nums.includes(k)) v = Number(v) || 0;",
-      "    else v = String(v);",
+      "    else v = String(v).trim();",
       "    obj[k] = v;",
       "  }",
       "  return obj;",
@@ -665,8 +667,8 @@
       "function saveSettings(ss, obj) {",
       "  const sheet = ss.getSheetByName('Settings');",
       "  sheet.clearContents(); sheet.appendRow(['Key', 'Value']);",
-      "  const rows = Object.keys(obj).map(k => [k, obj[k]]);",
-      "  if (rows.length) sheet.getRange(2, 1, rows.length, 2).setValues(rows);",
+      "  const rows = Object.keys(obj).map(k => [k, String(obj[k])]);",
+      "  if (rows.length) { const r = sheet.getRange(2, 1, rows.length, 2); r.setNumberFormat('@'); r.setValues(rows); }",
       "}",
       "",
       "function getLeaves(ss) {",
@@ -792,6 +794,9 @@
         if (json.status === 'success' && json.data) {
           if (json.data.settings && Object.keys(json.data.settings).length > 0) {
             state.settings = { ...state.settings, ...json.data.settings };
+            if (isAdmin) {
+              adminPasswordSession = String(state.settings.adminPassword || '1234').trim();
+            }
           }
           if (Array.isArray(json.data.leaves)) {
             state.leaves = json.data.leaves;
@@ -809,39 +814,50 @@
       }
     }
 
-    async function pushToCloud() {
+    async function pushToCloud(authPasswordOverride = null) {
       safeSetStorage(STORAGE_KEY_DATA, JSON.stringify(state));
       const url = getCloudUrl();
       if (!url) {
         showToast('บันทึกข้อมูลลงเครื่องเรียบร้อยแล้ว');
-        return;
+        return true;
       }
 
+      const authPwd = String(authPasswordOverride || adminPasswordSession || state.settings.adminPassword || '1234').trim();
       showToast('กำลังซิงก์ข้อมูลขึ้น Google Sheets...');
+
       try {
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'syncAll',
-            password: adminPasswordSession || state.settings.adminPassword,
+            oldPassword: authPwd,
+            password: authPwd,
             settings: state.settings,
             leaves: state.leaves
           })
         });
         const json = await res.json();
         if (json.status === 'success') {
-          showToast('บันทึกและซิงก์ขึ้น Google Sheets สำเร็จ!');
+          if (json.data && json.data.settings) {
+            state.settings = { ...state.settings, ...json.data.settings };
+          }
+          adminPasswordSession = String(state.settings.adminPassword).trim();
+          safeSetStorage(STORAGE_KEY_DATA, JSON.stringify(state));
+          showToast(json.message || 'บันทึกและซิงก์ขึ้น Google Sheets สำเร็จ!');
+          return true;
         } else {
           showToast(json.message || 'รหัสผ่านไม่ถูกต้อง ซิงก์ไม่สำเร็จ', true);
+          return false;
         }
       } catch (err) {
         console.error('Sync error:', err);
         showToast('ซิงก์ขึ้น Google Sheets ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Deploy (Anyone)', true);
+        return false;
       }
     }
 
-    function toggleAdminAuth() {
+    async function toggleAdminAuth() {
       if (isAdmin) {
         isAdmin = false;
         adminPasswordSession = '';
@@ -850,13 +866,19 @@
         return;
       }
 
+      // ดึงรหัสผ่านล่าสุดจาก Google Sheets ก่อนตรวจสิทธิ์เสมอ
+      const url = getCloudUrl();
+      if (url) {
+        await syncFromCloud(false);
+      }
+
       const inputPwd = prompt('กรอกรหัสผ่านผู้ดูแลระบบ (Admin Password) เพื่อปลดล็อกการแก้ไข:\n(ค่าเริ่มต้นคือ 1234)');
       if (inputPwd === null) return;
 
-      const validPwd = String(state.settings.adminPassword || '1234');
-      if (String(inputPwd) === validPwd) {
+      const validPwd = String(state.settings.adminPassword || '1234').trim();
+      if (String(inputPwd).trim() === validPwd) {
         isAdmin = true;
-        adminPasswordSession = inputPwd;
+        adminPasswordSession = String(inputPwd).trim();
         updateAdminUI();
         showToast('ปลดล็อกโหมดผู้ดูแลระบบสำเร็จ');
       } else {
@@ -1321,6 +1343,11 @@
     async function handleSaveSettings(e) {
       e.preventDefault();
       if (!isAdmin) return;
+
+      // เก็บรหัสผ่านเดิมไว้ยืนยันสิทธิ์กับ Google Sheets ก่อนเขียนรหัสใหม่ทับลงไป
+      const previousPassword = String(adminPasswordSession || state.settings.adminPassword || '1234').trim();
+      const newPassword = document.getElementById('setAdminPassword').value.trim() || '1234';
+
       state.settings = {
         profileName: document.getElementById('setProfileName').value.trim(),
         cycleStart: document.getElementById('setCycleStart').value,
@@ -1329,12 +1356,21 @@
         carryOver: Number(document.getElementById('setCarryOver').value) || 0,
         businessQuota: Number(document.getElementById('setBusinessQuota').value) || 0,
         sickQuota: Number(document.getElementById('setSickQuota').value) || 0,
-        adminPassword: document.getElementById('setAdminPassword').value.trim() || '1234'
+        adminPassword: newPassword
       };
-      adminPasswordSession = state.settings.adminPassword;
+
       closeModal('quotaModal');
       renderAll();
-      await pushToCloud();
+
+      const ok = await pushToCloud(previousPassword);
+      if (ok) {
+        adminPasswordSession = newPassword;
+      } else {
+        // คืนค่ารหัสผ่านเดิมหากซิงก์ไม่ผ่าน
+        state.settings.adminPassword = previousPassword;
+        adminPasswordSession = previousPassword;
+        safeSetStorage(STORAGE_KEY_DATA, JSON.stringify(state));
+      }
     }
 
     function openCloudModal() {
