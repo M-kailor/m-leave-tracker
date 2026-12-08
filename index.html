@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>วันลาเสือโหยเอง | M Leave Mornitor </title>
+  <title>วันลาเสือโหยเอง | M Leave Monitor</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -61,7 +61,6 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-2.5">
-        <!-- [COMMENT: ปุ่ม Share Link สำหรับคัดลอกลิงก์หน้าเว็บให้ผู้เข้าชม] -->
         <button onclick="shareViewerLink()" id="btnShareLink" title="คัดลอกลิงก์ให้ผู้เข้าชม" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 transition shadow-sm">
           <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
           <span>แชร์ลิงก์</span>
@@ -95,9 +94,8 @@
     <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 p-6 sm:p-8 text-white shadow-xl shadow-indigo-500/20">
       <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="space-y-2">
-          <!-- [COMMENT: แถบแสดงรอบวันที่ (ตัดเวลาอินโดจีน/เวลามาตรฐานออก เหลือเฉพาะวันที่)] -->
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-2xl font-medium">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xl sm:text-2xl font-medium">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
             <span id="cycleBadge">รอบปี: 1 พ.ย. 2026 – 31 ต.ค. 2027</span>
           </div>
           <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">
@@ -128,13 +126,12 @@
       <div class="absolute right-32 -bottom-16 w-48 h-48 rounded-full bg-purple-400/20 blur-xl pointer-events-none"></div>
     </section>
 
-    <!-- [COMMENT: การ์ดสรุปวันลา 3 ประเภทหลัก — รูปแบบ: ประเภท / ใช้ไปแล้ว / คงเหลือ] -->
+    <!-- [COMMENT: การ์ดสรุปวันลา 3 ประเภทหลัก] -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
 
-      <!-- [COMMENT: การ์ด 1: พักร้อน — แก้ข้อความ/ขนาดตัวอักษรได้ที่นี่] -->
+      <!-- [COMMENT: การ์ด 1: พักร้อน] -->
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between gap-2">
-          <!-- [COMMENT: บรรทัดที่ 1: ชื่อประเภทการลา] -->
           <span class="kpi-category-text inline-flex items-center gap-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3.5 py-1.5 rounded-xl">
             <i data-lucide="palmtree" class="w-5 h-5 shrink-0"></i> พักร้อน
           </span>
@@ -147,22 +144,19 @@
           </div>
         </div>
         <div class="space-y-1.5">
-          <!-- [COMMENT: บรรทัดที่ 2: ใช้ไปแล้ว (เพิ่มขนาดตัวอักษรได้ที่คลาส text-2xl)] -->
           <p class="kpi-used-text text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
             ใช้ไปแล้ว <span id="kpiAnnualUsed">0</span> วัน
             <span id="carryOverBadge" class="hidden text-lg font-semibold text-emerald-600 dark:text-emerald-400 ml-1">(+ยกยอด 0)</span>
           </p>
-          <!-- [COMMENT: บรรทัดที่ 3: คงเหลือ X /Y วัน (เพิ่มขนาดตัวอักษรได้ที่คลาส text-3xl)] -->
           <p class="kpi-remain-text text-3xl font-bold tracking-tight text-emerald-700 dark:text-emerald-300">
             คงเหลือ <span id="kpiAnnualRemain">0</span> /<span id="kpiAnnualMax">0</span> วัน
           </p>
         </div>
       </div>
 
-      <!-- [COMMENT: การ์ด 2: ลากิจ — แสดงใช้ไปแล้วและคงเหลือเป็น วัน ชม. นาที] -->
+      <!-- [COMMENT: การ์ด 2: ลากิจ] -->
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between gap-2">
-          <!-- [COMMENT: บรรทัดที่ 1: ชื่อประเภทการลา] -->
           <span class="kpi-category-text inline-flex items-center gap-2 text-2xl font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-3.5 py-1.5 rounded-xl">
             <i data-lucide="briefcase" class="w-5 h-5 shrink-0"></i> ลากิจ
           </span>
@@ -175,21 +169,18 @@
           </div>
         </div>
         <div class="space-y-1.5">
-          <!-- [COMMENT: บรรทัดที่ 2: ใช้ไปแล้วลากิจ] -->
           <p class="kpi-used-text text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
             ใช้ไปแล้ว <span id="kpiBusinessUsed">0 นาที</span>
           </p>
-          <!-- [COMMENT: บรรทัดที่ 3: คงเหลือลากิจ + โควตาวัน] -->
           <p class="kpi-remain-text text-2xl sm:text-3xl font-bold tracking-tight text-amber-700 dark:text-amber-300">
             คงเหลือ <span id="kpiBusinessRemain">0 นาที</span> <span class="kpi-max-text text-xl font-bold text-slate-500 dark:text-slate-400">/<span id="kpiBusinessMax">0</span> วัน</span>
           </p>
         </div>
       </div>
 
-      <!-- [COMMENT: การ์ด 3: ลาป่วย — แก้ข้อความ/ขนาดตัวอักษรได้ที่นี่] -->
+      <!-- [COMMENT: การ์ด 3: ลาป่วย] -->
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between gap-2">
-          <!-- [COMMENT: บรรทัดที่ 1: ชื่อประเภทการลา] -->
           <span class="kpi-category-text inline-flex items-center gap-2 text-2xl font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-3.5 py-1.5 rounded-xl">
             <i data-lucide="heart-pulse" class="w-5 h-5 shrink-0"></i> ลาป่วย
           </span>
@@ -202,11 +193,9 @@
           </div>
         </div>
         <div class="space-y-1.5">
-          <!-- [COMMENT: บรรทัดที่ 2: ใช้ไปแล้วลาป่วย] -->
           <p class="kpi-used-text text-2xl font-bold tracking-tight text-slate-700 dark:text-slate-200">
             ใช้ไปแล้ว <span id="kpiSickUsed">0</span> วัน
           </p>
-          <!-- [COMMENT: บรรทัดที่ 3: คงเหลือลาป่วย] -->
           <p class="kpi-remain-text text-3xl font-bold tracking-tight text-rose-700 dark:text-rose-300">
             คงเหลือ <span id="kpiSickRemain">0</span> /<span id="kpiSickMax">0</span> วัน
           </p>
@@ -587,7 +576,6 @@
   </div>
 
   <script>
-    // [COMMENT: ค่าคงที่ระบบ — 1 วันทำงาน = 8 ชม. = 480 นาที]
     const STORAGE_KEY_DATA = 'leave_tracker_data_v2';
     const STORAGE_KEY_URL  = 'leave_tracker_gas_url_v2';
     const STORAGE_KEY_THEME = 'leave_tracker_theme';
@@ -743,7 +731,6 @@
       return safeGetStorage(STORAGE_KEY_URL) || DEFAULT_GAS_URL || '';
     }
 
-    // [COMMENT: ฟังก์ชันแชร์ลิงก์สำหรับผู้เข้าชม]
     function getViewerShareUrl() {
       if (window.location.protocol.startsWith('http')) {
         return window.location.origin + window.location.pathname;
@@ -834,6 +821,7 @@
       try {
         const res = await fetch(url, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'syncAll',
             password: adminPasswordSession || state.settings.adminPassword,
@@ -848,7 +836,8 @@
           showToast(json.message || 'รหัสผ่านไม่ถูกต้อง ซิงก์ไม่สำเร็จ', true);
         }
       } catch (err) {
-        showToast('บันทึกในเครื่องแล้ว แต่ซิงก์ Cloud ไม่สำเร็จ', true);
+        console.error('Sync error:', err);
+        showToast('ซิงก์ขึ้น Google Sheets ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Deploy (Anyone)', true);
       }
     }
 
@@ -897,7 +886,6 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    // [COMMENT: แปลงจำนวน "วัน" เป็นข้อความ "วัน ชม. นาที" สำหรับลากิจ]
     function formatDaysToDHM(daysVal) {
       const totalMins = Math.max(0, Math.round((Number(daysVal) || 0) * WORK_MINUTES_PER_DAY));
       if (totalMins === 0) return '0 นาที';
@@ -914,7 +902,6 @@
       return parts.join(' ');
     }
 
-    // [COMMENT: แปลงสตริงวันที่ (รองรับทั้ง YYYY-MM-DD และ ISO ที่มีเวลา/โซนเวลา) ให้เหลือเฉพาะวันที่]
     function normalizeDateOnly(rawDate) {
       if (!rawDate) return '';
       const str = String(rawDate).trim();
@@ -1458,7 +1445,6 @@
       return { label: 'ลาป่วย', icon: '🩺', bg: 'bg-rose-50 dark:bg-rose-950/60', text: 'text-rose-600 dark:text-rose-400' };
     }
 
-    // [COMMENT: แสดงผลวันที่ภาษาไทยเฉพาะ วัน เดือน ปี (ตัดส่วนเวลาและโซนเวลาออกทั้งหมด)]
     function formatThaiDate(isoStr) {
       if (!isoStr) return '-';
       const cleanDate = normalizeDateOnly(isoStr);
